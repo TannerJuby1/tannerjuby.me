@@ -6,6 +6,19 @@
 - oxfmt for formatting (`pnpm fix:format`)
 - oxlint for linting (`pnpm fix:lint`)
 
+## Working rules
+
+Read and follow the relevant rules before starting work. Paths are relative to the repository root.
+
+- Always: [Karpathy guidelines](docs/agents/karpathy-guidelines.md)
+- Planning substantial or multi-session work: [Planning](docs/agents/planning.md)
+- Writing or changing application code: [Existing patterns](docs/agents/existing-patterns.md) and [Testing](docs/agents/testing.md)
+- Changing links, routes, or Notion URL mapping: [Internal navigation](docs/agents/internal-navigation.md)
+
+Project-local skills live in `.opencode/skills/`: use `diagnosing-bugs` for debugging and performance regressions, and `handoff` when asked to prepare another session to continue the work.
+
+These rules and skills are adapted from the shared `~/Documents/Development/AI` library. The checked-in copies are self-contained; edits should reflect this project's current implementation.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 # This is NOT the Next.js you know
