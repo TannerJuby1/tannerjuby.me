@@ -97,6 +97,13 @@ export const includeNotionIdInUrls: boolean = getSiteConfig(
   false
 )
 
+export const notionDataSources = {
+  cookbook: getRequiredSiteConfig<string>('cookbookDataSourceId'),
+  portfolio: getRequiredSiteConfig<string>('portfolioDataSourceId'),
+  siteSettings: getRequiredSiteConfig<string>('siteSettingsDataSourceId'),
+  featured: getRequiredSiteConfig<string>('featuredDataSourceId')
+}
+
 export const navigationStyle: NavigationStyle = getSiteConfig(
   'navigationStyle',
   'default'

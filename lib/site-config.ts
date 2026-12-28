@@ -31,6 +31,12 @@ export interface SiteConfig {
   pageUrlOverrides?: types.PageUrlOverridesMap | null
   pageUrlAdditions?: types.PageUrlOverridesMap | null
 
+  // Notion data sources read through the official API
+  cookbookDataSourceId?: string
+  portfolioDataSourceId?: string
+  siteSettingsDataSourceId?: string
+  featuredDataSourceId?: string
+
   navigationStyle?: types.NavigationStyle
   navigationLinks?: Array<NavigationLink>
 }

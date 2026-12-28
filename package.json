@@ -23,7 +23,7 @@
     "test:format": "oxfmt --check",
     "test:lint": "oxlint",
     "test:typecheck": "tsc --noEmit",
-    "test:unit": "node --experimental-strip-types --test lib/merge-navigation-record-maps.test.ts",
+    "test:unit": "node --experimental-strip-types --test lib/merge-navigation-record-maps.test.ts lib/notion/slug.test.ts lib/notion/properties.test.ts lib/notion/queries.test.ts",
     "fix": "run-s fix:*",
     "fix:format": "oxfmt",
     "fix:lint": "oxlint --fix"
@@ -31,6 +31,7 @@
   "dependencies": {
     "@keyvhq/core": "^2.2.7",
     "@keyvhq/redis": "^2.2.7",
+    "@notionhq/client": "5.35.2",
     "@vercel/analytics": "^1.4.1",
     "@vercel/speed-insights": "^1.1.0",
     "classnames": "^2.5.1",
