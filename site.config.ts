@@ -10,7 +10,7 @@ export default siteConfig({
 
   // basic site info (required)
   name: 'Tanner Juby',
-  domain: 'tannerjuby.com',
+  domain: 'tannerjuby.me',
   author: 'Tanner Juby',
 
   // open graph metadata (optional)

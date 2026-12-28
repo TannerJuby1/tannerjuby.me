@@ -41,3 +41,6 @@ yarn-error.log*
 
 # vercel
 .vercel
+
+# raw photos (contain EXIF/GPS); only sanitized copies in public/ are published
+/source-photos/

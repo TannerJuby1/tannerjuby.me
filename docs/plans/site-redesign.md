@@ -1,0 +1,61 @@
+# Site redesign: new brand, official Notion API, cookbook features
+
+Branch: `redesign/v2`. Domain: `tannerjuby.me` (Vercel).
+
+## Summary
+
+Redesign tannerjuby.me as a modern engineer portfolio, keep Notion as the CMS through the official Notion API (version `2026-12-01`), remove `react-notion-x`, and add cookbook search/filters, per-recipe cook mode and ingredient scaling. Pages are static and refreshed by Notion webhooks, so Notion is read at build/revalidation time only.
+
+## Goals and constraints
+
+1. New brand and design, **approved by the owner in mockups before any visual implementation**.
+2. Notion stays the CMS. A new page in Cookbook or Portfolio creates a new site page with no code change. Existing slugs (`docs/baseline/paths.txt`) stay identical.
+3. Official API, `notionVersion: "2026-12-01"`, via `@notionhq/client`. Notion calls happen only at build or revalidation time, never per visit (free plan, 180 req/min).
+4. Cookbook: instant search plus multi-tag filters, shareable via URL (`?q=pasta&tag=Dinner`). Notion saved views become presets.
+5. Recipe cook mode: Screen Wake Lock plus a visible on/off indicator only.
+6. Recipe scaling 1x / 1.5x / 2x / 3x, including parenthetical gram values. Unparseable lines are left unchanged.
+7. An edit in Notion is visible on the site within about a minute, with no redeploy (webhook plus tag revalidation, 1 hour fallback, manual secret-protected refresh route).
+8. Parity: metadata, OG images, RSS, sitemap, robots, analytics, redirects, dark mode.
+9. Repo rules: pnpm, ESM TypeScript, no semicolons, oxfmt, oxlint; each new test file is added to `test:unit`; read `node_modules/next/dist/docs/` before routing or caching changes.
+
+Design inputs: minimal and precise, playful, warm; dark-first; favorite colors dark green (Keswick / army green) with burnt orange and matching blues; Noctis green/teal variants; pastel earthy tones; maps and topography. Avatar and hero come from the owner's photos (`source-photos/`, see Session log). Cookbook uses the same system with warmer accents.
+
+## Steps
+
+| # | Step | Status | Verification |
+| --- | --- | --- | --- |
+| 0 | Housekeeping: branch, domain fix, photo sanitising, baseline URL snapshot, create Notion CMS structure | Done except screenshots and `pnpm build` baseline | `pnpm test` passes. `docs/baseline/paths.txt` holds the 59 live paths. |
+| 1 | Design exploration: 3 directions, each with home, portfolio index, project detail, cookbook index (search + filters), recipe (scale + cook), resume; light and dark; desktop and mobile; shown as rendered images. **Approval gate.** | Next | Owner chooses one direction in writing. |
+| 2 | Notion foundation: `@notionhq/client`, token env var, `lib/notion/` typed mappers (Cookbook, Portfolio, Site Settings, Featured), pagination, `filter_properties`, tag-based caching, rate-limit-aware retries. Confirm webhooks work on the Free plan. | Pending | Fixture-based unit tests. Slugs identical to the baseline snapshot. |
+| 3 | Own block renderer, then remove `react-notion-x`, `notion-client`, `notion-types`, `notion-utils`. Solve expiring Notion file URLs (proxy or revalidation). | Pending | Visual diff of every baseline page, no console errors, `pnpm build` passes. |
+| 4 | Home page reads Site Settings and Featured from Notion. | Pending | Edit the headline in Notion and the home page updates. |
+| 5 | Design system and shell (tokens, nav, footer, theme), home, portfolio and resume page types. | Pending | Browser check: mobile and desktop, light and dark, keyboard, no hydration errors. |
+| 6 | Cookbook search, tag filters, Notion-view presets, URL state. | Pending | Filter-logic tests. Browser check including back/forward. |
+| 7 | Ingredient scaling parser and cook mode. | Pending | Tests built from real ingredient lines in the recipes. Device check of wake lock. |
+| 8 | Content pipeline: webhook route with signature verification, tag revalidation, fallback revalidate, manual route, CI (`pnpm test` and `pnpm build` on PRs). | Pending | Create a test recipe in Notion and see it on a Vercel preview within about a minute. |
+| 9 | Docs: `readme.md`, `.env.example`, `AGENTS.md` project map. | Pending | Docs match the code. |
+
+Steps 2, 3, 6 (logic) and 7 (parser) do not depend on the design and can proceed while mockups are reviewed.
+
+## Risks
+
+- Slug parity (locked by a test against the baseline).
+- Notion file URLs expire after about an hour (Step 3).
+- Scaling cannot adjust bake times or pan sizes; show a note.
+- The website needs its own read-only Notion integration token (the MCP connection used for setup is separate).
+- Vercel Hobby limits on function duration.
+
+## Stretch (separate plan later): project subdomains
+
+`<project>.tannerjuby.me` via DNS CNAMEs to separate hosts (Vercel for frontends, Fly/Render/Railway for FastAPI). The `Project URL` property in Portfolio supplies the "Open project" link. Verify whether Databricks Apps can be opened publicly before promising that one.
+
+## Session log
+
+- **Uncommitted work:** none. The working tree was clean; `main` was one commit ahead of `origin/main` (`9c33894 Adds opencode project`, agent docs and skills only). The commit is on this branch; `main` has not been pushed.
+- **Domain:** `site.config.ts` said `tannerjuby.com`, which does not resolve. The live sitemap advertised it as canonical. Changed to `tannerjuby.me`.
+- **How refresh works today:** ISR `revalidate = 10` in `app/page.tsx` and `app/[pageId]/page.tsx`; site page list cached 60 s in `lib/get-site-map.ts`. This is Vercel, not `react-notion-x`. The only workflow is `.github/workflows/build.yml` (checks). Content changes are never deployed.
+- **Notion structure found:** "Cookbook", "Portfolio", "Resume" are rows of an inline gallery database ("Looking for more?") inside the home page. Recipes are in inline database "Juby Cookbook" (`collection://c5ca39a7-3d6f-4a68-92c2-ecbb3c6a88d2`, props Name, Overview, Tags). Portfolio items are in `collection://18bce5cd-6740-80f4-904d-000bc4b8cb01` (Name, Type, Tags, Timeline, Project, Project URL, Created time). Recipe bodies use an `Ingredients` heading plus bulleted lines such as `1 1/2 tbsp (13 grams) poppy seeds`.
+- **Notion CMS created (private, outside the home page, so nothing there gets a public URL):** page "Website CMS" (`444ce5cd-6740-81a2-b7e0-cc8ddb49900a`) containing the inline databases "Site Settings" (`collection://444ce5cd-6740-8108-ae60-000bd76ef221`, one row "Main" seeded from the existing bio; headline text is a placeholder) and "Featured" (`collection://444ce5cd-6740-8130-b9a4-000b2f90837b`, one-way relations to the portfolio and recipe databases; no existing database was modified).
+- **Photos:** 26 originals moved from `public/` to `source-photos/originals/` (gitignored; 15 had GPS). Sanitised, 2000px WebP copies in `source-photos/web/` (`photo-NN.webp`, same sort order as the originals); verified with sharp that none has EXIF, XMP, IPTC or ICC data. Only the photos a chosen design uses get copied into `public/`. Photos showing the owner's child are not to be published unless the owner says so.
+- **Baseline:** `pnpm test` passes (typecheck, lint, 2 unit tests, format). `docs/baseline/paths.txt` lists the 59 live paths. Screenshots and a baseline `pnpm build` are still to do.
+- **Not changed:** existing Cookbook/Portfolio databases. Proposed later, with the owner's approval: add `Slug` and `Published` properties.
