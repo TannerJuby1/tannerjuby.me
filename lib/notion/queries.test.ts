@@ -1,11 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import {
-  fetchFeaturedItems,
-  fetchRecipes,
-  fetchSiteSettings
-} from './queries.ts'
+import { fetchRecipes, fetchSiteSettings } from './queries.ts'
 
 // Stand-in for the Notion API (the only thing mocked here). It records what
 // the code asks for and serves pages in two batches to exercise pagination.
@@ -77,16 +73,25 @@ test('requests Slug and Published once the columns exist', async () => {
   assert.deepEqual(queries[0]?.filter_properties, ['Name', 'Slug', 'Published'])
 })
 
-test('reads every batch, drops unpublished pages, newest first', async () => {
+test('reads every batch, drops unpublished pages, newest first by Date added', async () => {
   const published = { Published: { type: 'checkbox', checkbox: true } }
+  const added = (start: string) => ({
+    'Date added': { type: 'date', date: { start } }
+  })
   const { client, queries } = fakeClient(
     ['Name', 'Published'],
     [
-      recipePage('old', 'Old', '2025-01-01T00:00:00.000Z', published),
+      recipePage('old', 'Old', '2026-06-01T00:00:00.000Z', {
+        ...published,
+        ...added('2022-05-05')
+      }),
       recipePage('draft', 'Draft', '2026-06-01T00:00:00.000Z', {
         Published: { type: 'checkbox', checkbox: false }
       }),
-      recipePage('new', 'New', '2026-03-01T00:00:00.000Z', published)
+      recipePage('new', 'New', '2025-01-01T00:00:00.000Z', {
+        ...published,
+        ...added('2024-03-08')
+      })
     ]
   )
 
@@ -114,31 +119,5 @@ test('site settings come from the first entry; an empty data source is an error'
   await assert.rejects(
     () => fetchSiteSettings(empty.client, 'ds'),
     /no entries/
-  )
-})
-
-test('featured items: only active ones, by Order, unordered last', async () => {
-  const featured = (id: string, active: boolean, order?: number) =>
-    recipePage(id, id, '2026-01-01T00:00:00.000Z', {
-      Active: { type: 'checkbox', checkbox: active },
-      ...(order === undefined
-        ? {}
-        : { Order: { type: 'number', number: order } })
-    })
-  const { client } = fakeClient(
-    ['Name', 'Active', 'Order'],
-    [
-      featured('c', true),
-      featured('off', false, 1),
-      featured('b', true, 2),
-      featured('a', true, 1)
-    ]
-  )
-
-  const items = await fetchFeaturedItems(client, 'ds')
-
-  assert.deepEqual(
-    items.map((item) => item.name),
-    ['a', 'b', 'c']
   )
 })

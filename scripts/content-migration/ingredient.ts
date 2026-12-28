@@ -71,6 +71,14 @@ const unitAliasEntries = {
   bunches: 'bunch',
   piece: 'piece',
   pieces: 'piece',
+  ear: 'ear',
+  ears: 'ear',
+  handful: 'handful',
+  handfuls: 'handful',
+  sheet: 'sheet',
+  sheets: 'sheet',
+  jar: 'jar',
+  jars: 'jar',
   large: 'large',
   medium: 'medium',
   small: 'small'
@@ -182,20 +190,27 @@ export function parseIngredient(rawLine: string): ParsedIngredient {
     if (q[2]) quantityMax = toNumber(q[2])
     rest = rest.slice(q[0].length).trim()
 
+    const fluid = /^fl\.?\s*oz\.?\b/i.exec(rest)
     const word = /^([A-Za-z]+)\.?/.exec(rest)
-    const canonical = word ? unitAliases.get(word[1]!.toLowerCase()) : undefined
+    const canonical = fluid
+      ? 'fl oz'
+      : word
+        ? unitAliases.get(word[1]!.toLowerCase())
+        : undefined
     if (canonical) {
       unit = canonical
-      rest = rest.slice(word![0].length).trim()
+      rest = rest.slice((fluid ?? word)![0].length).trim()
     }
 
     // "1/2 stick or 4 tbsp butter": an equivalent measure, kept as a note.
     const equivalent = new RegExp(
-      String.raw`^or\s+(${NUMBER})\s*([A-Za-z]+)\.?\s+`,
+      String.raw`^(or|/)\s*(${NUMBER})\s*([A-Za-z]+)\.?\s+`,
       'i'
     ).exec(rest)
-    if (equivalent && unitAliases.get(equivalent[2]!.toLowerCase())) {
-      notes.push(`or ${equivalent[1]} ${equivalent[2]}`)
+    if (equivalent && unitAliases.get(equivalent[3]!.toLowerCase())) {
+      notes.push(
+        `${equivalent[1] === '/' ? 'also' : 'or'} ${equivalent[2]} ${equivalent[3]}`
+      )
       rest = rest.slice(equivalent[0].length).trim()
     }
 
@@ -205,6 +220,15 @@ export function parseIngredient(rawLine: string): ParsedIngredient {
     if (plus) {
       const measure = text.slice(0, text.length - rest.length) + plus[0]
       rest = rest.slice(plus[0].length).trim()
+      // "1/2 cup plus 2 tbsp to 3/4 cup": the upper end of a range
+      const upTo = new RegExp(
+        String.raw`^to\s+(?:${NUMBER})\s*[A-Za-z]*\s+`,
+        'i'
+      ).exec(rest)
+      if (upTo) {
+        notes.push(upTo[0].trim())
+        rest = rest.slice(upTo[0].length).trim()
+      }
       if (grams !== undefined) {
         compound = true
         notes.push(measure.replaceAll(/\s+/g, ' ').trim())
@@ -220,21 +244,33 @@ export function parseIngredient(rawLine: string): ParsedIngredient {
     }
   }
 
-  // "2 cans, 28 oz each, pork and beans": a comma right after the unit means the
-  // quantity phrase is complete and the item is the last segment.
+  // The item is not always the first comma segment:
+  //   "2 cans, 28 oz each, pork and beans"        -> item is the last/first real segment
+  //   "1 can, 14.5 oz, diced tomatoes, undrained" -> measures and prep are notes
+  //   "2 lb boneless, skinless chicken breasts"   -> leading adjectives join the noun
   const afterUnitComma = quantity !== undefined && rest.startsWith(',')
-  const segments = rest
+  let segments = rest
     .replace(/^,\s*/, '')
     .split(/\s*,\s*/)
     .filter(Boolean)
+
+  const adjectives =
+    /^(boneless|skinless|bone-in|skin-on|lean|extra-lean|thick-cut|thin-cut)$/i
+  while (segments.length > 1 && adjectives.test(segments[0]!.trim())) {
+    segments = [`${segments[0]} ${segments[1]}`, ...segments.slice(2)]
+  }
+
+  const isMeasure = (segment: string) => /^\d|^(each|total)\b/i.test(segment)
+  const isPrep =
+    /^(drained|undrained|rinsed|drained and rinsed|divided|optional|chopped|diced|sliced|minced|softened|melted|peeled|cooked|thawed|cubed|packed|raw|for serving|to taste|as needed|as desired)$/i
   let item = segments[0] ?? ''
-  if (segments.length > 1) {
-    if (afterUnitComma) {
-      item = segments.at(-1)!
-      notes.push(...segments.slice(0, -1))
-    } else {
-      notes.push(...segments.slice(1))
-    }
+  if (afterUnitComma) {
+    const index = segments.findIndex((s) => !isMeasure(s) && !isPrep.test(s))
+    const itemIndex = index >= 0 ? index : 0
+    item = segments[itemIndex] ?? ''
+    notes.push(...segments.filter((_, i) => i !== itemIndex))
+  } else if (segments.length > 1) {
+    notes.push(...segments.slice(1))
   }
 
   const scales = quantity !== undefined || compound
@@ -272,4 +308,222 @@ export function parseIngredientLine(rawLine: string): ParsedIngredient[] {
     raw: rawLine.trim(),
     alternative: index > 0 || undefined
   }))
+}
+
+// A handful of lines hold more than a rule can safely untangle. They are written
+// out by hand so the migration stays deterministic and reviewable.
+const overrides = new Map<string, Array<Omit<ParsedIngredient, 'raw'>>>([
+  [
+    '2 cups (312 grams) cornmeal OR 1 1/2 cups (234 grams) cornmeal plus 1/2 cup (60 grams) all-purpose flour',
+    [
+      { item: 'cornmeal', quantity: 2, unit: 'cup', grams: 312, scales: true },
+      {
+        item: 'cornmeal',
+        quantity: 1.5,
+        unit: 'cup',
+        grams: 234,
+        scales: true,
+        alternative: true,
+        note: 'combined with the flour below'
+      },
+      {
+        item: 'all-purpose flour',
+        quantity: 0.5,
+        unit: 'cup',
+        grams: 60,
+        scales: true,
+        alternative: true,
+        note: 'combined with the cornmeal above'
+      }
+    ]
+  ],
+  [
+    '1/2–1 cup (57–113 grams) shredded cheddar and scallions to taste, optional for savory biscuits',
+    [
+      {
+        item: 'shredded cheddar',
+        quantity: 0.5,
+        quantityMax: 1,
+        unit: 'cup',
+        grams: 57,
+        gramsMax: 113,
+        scales: true,
+        note: 'optional for savory biscuits'
+      },
+      {
+        item: 'scallions',
+        scales: false,
+        note: 'to taste, optional for savory biscuits'
+      }
+    ]
+  ],
+  [
+    '1 tbsp (14 grams) butter for cooking chicken, plus additional butter for vegetables as needed',
+    [
+      {
+        item: 'butter',
+        quantity: 1,
+        unit: 'tbsp',
+        grams: 14,
+        scales: true,
+        note: 'for cooking chicken'
+      },
+      {
+        item: 'butter',
+        scales: false,
+        note: 'additional, for vegetables as needed'
+      }
+    ]
+  ],
+  [
+    '3/4 lb (340 grams) spicy Italian chicken or pork sausage, ground',
+    [
+      {
+        item: 'spicy Italian chicken sausage',
+        quantity: 0.75,
+        unit: 'lb',
+        grams: 340,
+        scales: true,
+        note: 'ground'
+      },
+      {
+        item: 'spicy Italian pork sausage',
+        quantity: 0.75,
+        unit: 'lb',
+        scales: true,
+        note: 'ground',
+        alternative: true
+      }
+    ]
+  ],
+  [
+    '1/4 cup (60 grams) dry white wine or stock',
+    [
+      {
+        item: 'dry white wine',
+        quantity: 0.25,
+        unit: 'cup',
+        grams: 60,
+        scales: true
+      },
+      {
+        item: 'chicken broth',
+        quantity: 0.25,
+        unit: 'cup',
+        scales: true,
+        alternative: true,
+        note: 'or stock'
+      }
+    ]
+  ],
+  [
+    '1 oz (28 grams) ranch dressing or dip seasoning',
+    [
+      {
+        item: 'ranch seasoning mix',
+        quantity: 1,
+        unit: 'oz',
+        grams: 28,
+        scales: true,
+        note: 'dressing or dip seasoning'
+      }
+    ]
+  ],
+  [
+    '1.4 oz (40 grams) grated Pecorino Romano and Parmigiano, combined',
+    [
+      {
+        item: 'pecorino romano',
+        quantity: 1.4,
+        unit: 'oz',
+        grams: 40,
+        scales: true,
+        note: 'grated, combined with Parmigiano'
+      }
+    ]
+  ],
+  [
+    'Ranch or blue cheese dressing, for serving',
+    [
+      { item: 'ranch dressing', scales: false, note: 'for serving' },
+      {
+        item: 'blue cheese dressing',
+        scales: false,
+        note: 'for serving',
+        alternative: true
+      }
+    ]
+  ]
+])
+
+// Left side of "A or B" borrows the noun of the right side only for these
+// modifiers ("instant or active dry yeast" -> "instant yeast").
+const sharedHeadModifiers = new Set(['instant', 'ranch'])
+
+function splitAlternatives(line: ParsedIngredient): ParsedIngredient[] {
+  const parts = line.item.split(/\s+or\s+/i)
+  if (parts.length !== 2) return [line]
+  let [left, right] = parts as [string, string]
+  const lt = left.split(/\s+/)
+  const rt = right.split(/\s+/)
+
+  if (rt.length === 1 && lt.length >= 2)
+    right = `${lt.slice(0, -1).join(' ')} ${right}`
+  else if (
+    lt.length === 1 &&
+    rt.length >= 2 &&
+    sharedHeadModifiers.has(lt[0]!.toLowerCase())
+  ) {
+    left = `${left} ${rt.at(-1)}`
+  }
+
+  return [
+    { ...line, item: left },
+    // The second option has its own weight, which the line does not state.
+    {
+      ...line,
+      item: right,
+      grams: undefined,
+      gramsMax: undefined,
+      alternative: true
+    }
+  ]
+}
+
+function splitCompounds(line: ParsedIngredient): ParsedIngredient[] {
+  // "Kosher salt and black pepper, to taste": two ingredients, both to taste.
+  const seasonings = /^(.*\bsalt)\s+and\s+(.*\bpepper)$/i.exec(line.item)
+  if (seasonings && line.quantity === undefined) {
+    return [
+      { ...line, item: seasonings[1]! },
+      { ...line, item: seasonings[2]! }
+    ]
+  }
+
+  // "1 large egg plus 1 yolk": the yolk is a second ingredient.
+  const plus = /^(.*?)\s+plus\s+(\d+)\s+(\w+)$/i.exec(line.item)
+  if (plus) {
+    const base = plus[1]!
+    return [
+      { ...line, item: base },
+      {
+        raw: line.raw,
+        item: `${base.split(/\s+/).at(-1)} ${plus[3]}`,
+        quantity: Number(plus[2]),
+        scales: true
+      }
+    ]
+  }
+
+  return [line]
+}
+
+// The full line -> rows step used by the migration.
+export function expandIngredientLine(rawLine: string): ParsedIngredient[] {
+  const override = overrides.get(rawLine.trim())
+  if (override) return override.map((row) => ({ ...row, raw: rawLine.trim() }))
+
+  return parseIngredientLine(rawLine)
+    .flatMap(splitCompounds)
+    .flatMap(splitAlternatives)
 }

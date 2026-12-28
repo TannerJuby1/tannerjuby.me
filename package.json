@@ -23,7 +23,7 @@
     "test:format": "oxfmt --check",
     "test:lint": "oxlint",
     "test:typecheck": "tsc --noEmit",
-    "test:unit": "node --experimental-strip-types --test lib/merge-navigation-record-maps.test.ts lib/notion/slug.test.ts lib/notion/properties.test.ts lib/notion/queries.test.ts scripts/content-migration/ingredient.test.ts scripts/content-migration/recipe.test.ts scripts/content-migration/resume.test.ts",
+    "test:unit": "node --experimental-strip-types --test lib/merge-navigation-record-maps.test.ts lib/notion/slug.test.ts lib/notion/properties.test.ts lib/notion/queries.test.ts scripts/content-migration/ingredient.test.ts scripts/content-migration/recipe.test.ts scripts/content-migration/resume.test.ts scripts/content-migration/catalog.test.ts",
     "fix": "run-s fix:*",
     "fix:format": "oxfmt",
     "fix:lint": "oxlint --fix"

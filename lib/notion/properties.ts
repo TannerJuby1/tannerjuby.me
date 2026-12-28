@@ -1,8 +1,6 @@
 import type { PageObjectResponse } from '@notionhq/client'
 
 import type {
-  FeaturedItem,
-  FeaturedKind,
   NotionImage,
   PortfolioItem,
   Recipe,
@@ -32,12 +30,6 @@ export function tags(property: Property): string[] {
   return []
 }
 
-export function select(property: Property): string | undefined {
-  return property?.type === 'select'
-    ? (property.select?.name ?? undefined)
-    : undefined
-}
-
 export function url(property: Property): string | undefined {
   if (property?.type === 'url') return property.url ?? undefined
   if (property?.type === 'email') return property.email ?? undefined
@@ -46,18 +38,6 @@ export function url(property: Property): string | undefined {
 
 export function checkbox(property: Property): boolean | undefined {
   return property?.type === 'checkbox' ? property.checkbox : undefined
-}
-
-export function number(property: Property): number | undefined {
-  return property?.type === 'number'
-    ? (property.number ?? undefined)
-    : undefined
-}
-
-export function relationIds(property: Property): string[] {
-  return property?.type === 'relation'
-    ? property.relation.map((item) => item.id)
-    : []
 }
 
 export function files(property: Property): NotionImage[] {
@@ -77,6 +57,16 @@ export function files(property: Property): NotionImage[] {
 
 // A page counts as published unless the database has a `Published` checkbox
 // and it is unchecked. Databases without the property keep every page visible.
+export function date(property: Property): string | undefined {
+  return property?.type === 'date'
+    ? (property.date?.start ?? undefined)
+    : undefined
+}
+
+// Ordering key: the `Date added` property, else when the page was created.
+const dateAdded = (page: PageObjectResponse) =>
+  (date(page.properties['Date added']) ?? page.created_time).slice(0, 10)
+
 export function isPublished(page: PageObjectResponse): boolean {
   return checkbox(page.properties.Published) !== false
 }
@@ -102,7 +92,8 @@ export function mapRecipe(page: PageObjectResponse): Recipe {
     tags: tags(page.properties.Tags),
     coverUrl: pageCoverUrl(page),
     icon: pageIcon(page),
-    createdTime: page.created_time,
+    featured: checkbox(page.properties.Featured) ?? false,
+    dateAdded: dateAdded(page),
     lastEditedTime: page.last_edited_time
   }
 }
@@ -119,7 +110,9 @@ export function mapPortfolioItem(page: PageObjectResponse): PortfolioItem {
     timeline: text(page.properties.Timeline),
     project: text(page.properties.Project),
     projectUrl: url(page.properties['Project URL']),
-    createdTime: page.created_time,
+    summary: text(page.properties.Summary),
+    featured: checkbox(page.properties.Featured) ?? false,
+    dateAdded: dateAdded(page),
     lastEditedTime: page.last_edited_time
   }
 }
@@ -139,23 +132,5 @@ export function mapSiteSettings(page: PageObjectResponse): SiteSettings {
     openToWork: checkbox(properties['Open to work']) ?? false,
     avatar: files(properties.Avatar)[0],
     heroImages: files(properties['Hero Images'])
-  }
-}
-
-const featuredKinds = new Set<string>(['Project', 'Recipe', 'Link'])
-
-export function mapFeaturedItem(page: PageObjectResponse): FeaturedItem {
-  const { properties } = page
-  const kind = select(properties.Kind)
-
-  return {
-    id: page.id,
-    name: text(properties.Name),
-    kind: kind && featuredKinds.has(kind) ? (kind as FeaturedKind) : undefined,
-    projectIds: relationIds(properties.Project),
-    recipeIds: relationIds(properties.Recipe),
-    blurb: text(properties.Blurb),
-    order: number(properties.Order) ?? Number.MAX_SAFE_INTEGER,
-    active: checkbox(properties.Active) ?? false
   }
 }

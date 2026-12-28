@@ -6,7 +6,6 @@ import type { PageObjectResponse } from '@notionhq/client'
 import {
   files,
   isPublished,
-  mapFeaturedItem,
   mapPortfolioItem,
   mapRecipe,
   mapSiteSettings,
@@ -59,7 +58,8 @@ test('recipe maps title, overview, tags, emoji icon and cover', () => {
     tags: ['Sourdough', 'Baking'],
     coverUrl: 'https://example.com/c.jpg',
     icon: '🍞',
-    createdTime: '2026-01-02T00:00:00.000Z',
+    featured: false,
+    dateAdded: '2026-01-02',
     lastEditedTime: '2026-03-04T00:00:00.000Z'
   })
 })
@@ -103,7 +103,9 @@ test('portfolio item maps type, tags, links and dates', () => {
   assert.equal(item.slug, 'dynamic-pipelines')
   assert.deepEqual(item.types, ['My Projects'])
   assert.equal(item.projectUrl, 'https://example.com')
-  assert.equal(item.createdTime, '2026-01-02T00:00:00.000Z')
+  assert.equal(item.dateAdded, '2026-01-02')
+  assert.equal(item.featured, false)
+  assert.equal(item.summary, '')
 })
 
 test('pages without a Published checkbox stay visible; unchecked hides', () => {
@@ -170,19 +172,33 @@ test('site settings: first avatar, ordered hero images, defaults', () => {
   )
 })
 
-test('featured item: unknown kind ignored, missing order sorts last', () => {
-  const item = mapFeaturedItem(
+test('Date added wins over the page creation date for ordering', () => {
+  const dated = mapRecipe(
     page({
-      Name: { type: 'title', title: rich('Chat') },
-      Kind: { type: 'select', select: { name: 'Mystery' } },
-      Project: { type: 'relation', relation: [{ id: 'p1' }] },
-      Active: { type: 'checkbox', checkbox: true }
+      Name: { type: 'title', title: rich('Old favourite') },
+      'Date added': {
+        type: 'date',
+        date: { start: '2022-11-09', end: null, time_zone: null }
+      }
     })
   )
+  const undated = mapRecipe(
+    page({ Name: { type: 'title', title: rich('New') } })
+  )
 
-  assert.equal(item.kind, undefined)
-  assert.deepEqual(item.projectIds, ['p1'])
-  assert.deepEqual(item.recipeIds, [])
-  assert.equal(item.order, Number.MAX_SAFE_INTEGER)
-  assert.equal(item.active, true)
+  assert.equal(dated.dateAdded, '2022-11-09')
+  assert.equal(undated.dateAdded, '2026-01-02')
+})
+
+test('Featured is a checkbox on recipes and portfolio items, off by default', () => {
+  const on = {
+    Name: { type: 'title', title: rich('X') },
+    Featured: { type: 'checkbox', checkbox: true }
+  }
+  const off = { Name: { type: 'title', title: rich('X') } }
+
+  assert.equal(mapRecipe(page(on)).featured, true)
+  assert.equal(mapPortfolioItem(page(on)).featured, true)
+  assert.equal(mapRecipe(page(off)).featured, false)
+  assert.equal(mapPortfolioItem(page(off)).featured, false)
 })

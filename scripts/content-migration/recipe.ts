@@ -1,4 +1,4 @@
-import { type ParsedIngredient, parseIngredientLine } from './ingredient.ts'
+import { type ParsedIngredient, expandIngredientLine } from './ingredient.ts'
 
 export interface MigratedIngredient extends ParsedIngredient {
   order: number
@@ -82,7 +82,7 @@ export function parseRecipePage(fetchText: string): MigratedRecipe {
     if (inIngredients) {
       const bullet = /^[-*]\s+(.*\S)\s*$/.exec(line)
       if (bullet) {
-        for (const parsed of parseIngredientLine(bullet[1]!)) {
+        for (const parsed of expandIngredientLine(bullet[1]!)) {
           found.push({ ...parsed, section, sub })
         }
       } else if (line.trim()) {

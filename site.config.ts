@@ -40,10 +40,9 @@ export default siteConfig({
 
   // Notion data sources (collections) read through the official Notion API.
   // Not secret: the integration token (NOTION_TOKEN) is what grants access.
-  cookbookDataSourceId: 'c5ca39a7-3d6f-4a68-92c2-ecbb3c6a88d2',
-  portfolioDataSourceId: '18bce5cd-6740-80f4-904d-000bc4b8cb01',
+  cookbookDataSourceId: '444ce5cd-6740-819b-8b9a-000b07034e67',
+  portfolioDataSourceId: '444ce5cd-6740-81b6-9c86-000bc3ac2521',
   siteSettingsDataSourceId: '444ce5cd-6740-8108-ae60-000bd76ef221',
-  featuredDataSourceId: '444ce5cd-6740-8130-b9a4-000b2f90837b',
 
   // map of notion page IDs to URL paths (optional)
   // any pages defined here will override their default URL paths

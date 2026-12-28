@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { parseIngredient, parseIngredientLine } from './ingredient.ts'
+import {
+  expandIngredientLine,
+  parseIngredient,
+  parseIngredientLine
+} from './ingredient.ts'
 
 // Lines copied from the live recipes (2026-12-28).
 const pick = (line: string) => {
@@ -214,4 +218,126 @@ test('the original line is always kept', () => {
     [parsed.quantity, parsed.unit, parsed.item, parsed.note],
     [3, 'clove', 'garlic', 'minced']
   )
+})
+
+const rows = (line: string) =>
+  expandIngredientLine(line).map((r) => [
+    r.item,
+    r.quantity,
+    r.unit,
+    r.alternative ?? false,
+    r.scales
+  ])
+
+test('adjective lists join the noun: boneless, skinless chicken', () => {
+  assert.deepEqual(
+    pick('2 lb (907 grams) boneless, skinless chicken breasts'),
+    {
+      item: 'boneless skinless chicken breasts',
+      quantity: 2,
+      unit: 'lb',
+      grams: 907,
+      scales: true
+    }
+  )
+})
+
+test('canned goods: size and prep become notes, the product is the item', () => {
+  const tomatoes = parseIngredient(
+    '1 can, 14.5 oz (411 grams), diced tomatoes, undrained'
+  )
+  assert.equal(tomatoes.item, 'diced tomatoes')
+  assert.equal(tomatoes.unit, 'can')
+  assert.equal(tomatoes.grams, 411)
+  assert.match(tomatoes.note ?? '', /14\.5 oz/)
+  assert.match(tomatoes.note ?? '', /undrained/)
+
+  const beans = parseIngredient(
+    '2 cans, 14.5 oz each (822 grams total before draining), cut green beans, drained'
+  )
+  assert.equal(beans.item, 'cut green beans')
+  assert.equal(beans.quantity, 2)
+})
+
+test('fluid ounces, ears, handfuls, sheets and jars are units', () => {
+  assert.deepEqual(
+    pick('12 fl oz (approx. 355 grams) dark ale or stout').unit,
+    'fl oz'
+  )
+  assert.deepEqual(
+    pick('1 ear fresh corn (approx. 90 grams kernels), optional').unit,
+    'ear'
+  )
+  assert.equal(pick('2 handfuls spinach (approx. 60 grams)').unit, 'handful')
+  assert.equal(
+    pick(
+      '8 sheets whole-wheat phyllo dough (weight varies by brand and sheet size)'
+    ).unit,
+    'sheet'
+  )
+  assert.equal(
+    pick(
+      '2 jars, 4.5 oz each (255 grams total before draining), sliced mushrooms, drained'
+    ).item,
+    'sliced mushrooms'
+  )
+})
+
+test('"2 cups / 8 oz" is an equivalent measure, not part of the name', () => {
+  const result = pick('2 cups / 8 oz (227 grams) shredded cheddar')
+  assert.equal(result.item, 'shredded cheddar')
+  assert.equal(result.note, 'also 8 oz')
+})
+
+test('salt and pepper become two to-taste rows', () => {
+  assert.deepEqual(rows('Kosher salt and black pepper, to taste'), [
+    ['Kosher salt', undefined, undefined, false, false],
+    ['black pepper', undefined, undefined, false, false]
+  ])
+})
+
+test('"1 large egg plus 1 yolk" becomes an egg and an egg yolk', () => {
+  assert.deepEqual(
+    rows('1 large egg plus 1 yolk (approx. 67 grams without shell)'),
+    [
+      ['egg', 1, 'large', false, true],
+      ['egg yolk', 1, undefined, false, true]
+    ]
+  )
+})
+
+test('lowercase "or" between two items makes the second an alternative with the same amount', () => {
+  const rows2 = expandIngredientLine(
+    '1/4 cup (60 grams) sour cream or Greek yogurt'
+  )
+  assert.deepEqual(
+    rows2.map((r) => [r.item, r.quantity, r.alternative ?? false]),
+    [
+      ['sour cream', 0.25, false],
+      ['Greek yogurt', 0.25, true]
+    ]
+  )
+  assert.equal(rows2[1]!.grams, undefined)
+  assert.deepEqual(
+    expandIngredientLine('2 tbsp pecan halves or pieces').map((r) => r.item),
+    ['pecan halves', 'pecan pieces']
+  )
+  assert.deepEqual(
+    expandIngredientLine('1 tsp instant or active dry yeast').map(
+      (r) => r.item
+    ),
+    ['instant yeast', 'active dry yeast']
+  )
+})
+
+test('hand-written overrides replace lines no rule can untangle', () => {
+  const line = 'Ranch or blue cheese dressing, for serving'
+  assert.deepEqual(
+    expandIngredientLine(line).map((r) => [r.item, r.alternative ?? false]),
+    [
+      ['ranch dressing', false],
+      ['blue cheese dressing', true]
+    ]
+  )
+  assert.equal(expandIngredientLine(line)[0]!.raw, line)
 })

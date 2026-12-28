@@ -5,15 +5,9 @@ import {
   isFullPage
 } from '@notionhq/client'
 
-import type {
-  FeaturedItem,
-  PortfolioItem,
-  Recipe,
-  SiteSettings
-} from './types.ts'
+import type { PortfolioItem, Recipe, SiteSettings } from './types.ts'
 import {
   isPublished,
-  mapFeaturedItem,
   mapPortfolioItem,
   mapRecipe,
   mapSiteSettings
@@ -44,8 +38,8 @@ async function readPages(
   return rows.filter(isFullPage).filter(isPublished)
 }
 
-const newestFirst = (a: { createdTime: string }, b: { createdTime: string }) =>
-  b.createdTime.localeCompare(a.createdTime)
+const newestFirst = (a: { dateAdded: string }, b: { dateAdded: string }) =>
+  b.dateAdded.localeCompare(a.dateAdded)
 
 export async function fetchRecipes(
   client: NotionReader,
@@ -56,7 +50,9 @@ export async function fetchRecipes(
     'Overview',
     'Tags',
     'Slug',
-    'Published'
+    'Published',
+    'Featured',
+    'Date added'
   ])
 
   return pages.map(mapRecipe).sort(newestFirst)
@@ -73,8 +69,11 @@ export async function fetchPortfolioItems(
     'Timeline',
     'Project',
     'Project URL',
+    'Summary',
     'Slug',
-    'Published'
+    'Published',
+    'Featured',
+    'Date added'
   ])
 
   return pages.map(mapPortfolioItem).sort(newestFirst)
@@ -104,24 +103,4 @@ export async function fetchSiteSettings(
   }
 
   return mapSiteSettings(main)
-}
-
-export async function fetchFeaturedItems(
-  client: NotionReader,
-  dataSourceId: string
-): Promise<FeaturedItem[]> {
-  const pages = await readPages(client, dataSourceId, [
-    'Name',
-    'Kind',
-    'Project',
-    'Recipe',
-    'Blurb',
-    'Order',
-    'Active'
-  ])
-
-  return pages
-    .map(mapFeaturedItem)
-    .filter((item) => item.active)
-    .sort((a, b) => a.order - b.order)
 }

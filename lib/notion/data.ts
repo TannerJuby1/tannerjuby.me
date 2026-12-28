@@ -5,7 +5,6 @@ import { unstable_cache } from 'next/cache'
 import { notionDataSources } from '../config'
 import { createNotionClient } from './client.ts'
 import {
-  fetchFeaturedItems,
   fetchPortfolioItems,
   fetchRecipes,
   fetchSiteSettings
@@ -56,10 +55,4 @@ export const getSiteSettings = unstable_cache(
   () => fetchSiteSettings(getClient(), notionDataSources.siteSettings),
   ['notion-site-settings'],
   { tags: [notionTags.all, notionTags.site], revalidate: hour / 2 }
-)
-
-export const getFeaturedItems = unstable_cache(
-  () => fetchFeaturedItems(getClient(), notionDataSources.featured),
-  ['notion-featured'],
-  { tags: [notionTags.all, notionTags.site], revalidate: hour }
 )

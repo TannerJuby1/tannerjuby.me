@@ -16,7 +16,9 @@ export interface Recipe {
   tags: string[]
   coverUrl?: string
   icon?: string
-  createdTime: string
+  featured: boolean
+  // `Date added` when set, otherwise the page creation date (YYYY-MM-DD).
+  dateAdded: string
   lastEditedTime: string
 }
 
@@ -29,7 +31,9 @@ export interface PortfolioItem {
   timeline: string
   project: string
   projectUrl?: string
-  createdTime: string
+  summary: string
+  featured: boolean
+  dateAdded: string
   lastEditedTime: string
 }
 
@@ -45,17 +49,4 @@ export interface SiteSettings {
   openToWork: boolean
   avatar?: NotionImage
   heroImages: NotionImage[]
-}
-
-export type FeaturedKind = 'Project' | 'Recipe' | 'Link'
-
-export interface FeaturedItem {
-  id: string
-  name: string
-  kind?: FeaturedKind
-  projectIds: string[]
-  recipeIds: string[]
-  blurb: string
-  order: number
-  active: boolean
 }
