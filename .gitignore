@@ -44,3 +44,6 @@ yarn-error.log*
 
 # raw photos (contain EXIF/GPS); only sanitized copies in public/ are published
 /source-photos/
+
+# baseline screenshots are local reference only (large)
+/docs/baseline/screenshots/
