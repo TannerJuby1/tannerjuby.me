@@ -122,7 +122,8 @@ function singular(word: string): string {
 
 // Merge table: variant (as produced by the rules above) -> catalog name.
 // Distinctions that change what you buy stay separate (unsalted vs salted
-// butter, kosher vs table salt, bread vs all-purpose flour).
+// butter, kosher vs sea salt, bread vs all-purpose flour). Table salt is just
+// "salt" (owner decision).
 const synonymsEntries = {
   'active starter': 'sourdough starter',
   'active sourdough starter': 'sourdough starter',
@@ -146,6 +147,7 @@ const synonymsEntries = {
   stock: 'stock',
   'green chile': 'green chile',
   'chile pepper': 'chile pepper',
+  'table salt': 'salt',
   'coarse salt': 'coarse salt',
   'flaky salt': 'flaky sea salt',
   'fine sea salt': 'sea salt',
@@ -237,7 +239,6 @@ const parentsEntries = {
   'salted butter': 'butter',
   'kosher salt': 'salt',
   'sea salt': 'salt',
-  'table salt': 'salt',
   'coarse salt': 'salt',
   'flaky sea salt': 'salt',
   'granulated sugar': 'sugar',

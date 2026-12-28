@@ -29,9 +29,18 @@ test('spellings of one ingredient merge, with preparation words set aside', () =
 
 test('what you buy stays separate: butter, salt, flour, sugar', () => {
   assert.notEqual(name('unsalted butter'), name('salted butter'))
-  assert.notEqual(name('kosher salt'), name('table salt'))
+  assert.notEqual(name('kosher salt'), name('sea salt'))
   assert.notEqual(name('bread flour'), name('all-purpose flour'))
   assert.notEqual(name('dark brown sugar'), name('light brown sugar'))
+})
+
+test('table salt is just salt', () => {
+  assert.equal(name('table salt'), 'salt')
+  assert.equal(name('Salt'), 'salt')
+  assert.equal(
+    buildCatalog(['salt', 'kosher salt']).some((e) => e.name === 'Table salt'),
+    false
+  )
 })
 
 test('canned products keep their form; fresh ones do not', () => {
