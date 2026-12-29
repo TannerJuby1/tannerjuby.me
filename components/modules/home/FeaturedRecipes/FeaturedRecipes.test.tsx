@@ -23,11 +23,11 @@ describe('FeaturedRecipes', () => {
     ).toBeVisible()
     expect(screen.getByRole('link', { name: /Barbacoa/ })).toHaveAttribute(
       'href',
-      '/barbacoa'
+      '/cookbook/barbacoa'
     )
     expect(screen.getByRole('link', { name: /Beef Roll/ })).toHaveAttribute(
       'href',
-      '/beef-roll'
+      '/cookbook/beef-roll'
     )
     expect(screen.getByRole('link', { name: /Full cookbook/ })).toHaveAttribute(
       'href',

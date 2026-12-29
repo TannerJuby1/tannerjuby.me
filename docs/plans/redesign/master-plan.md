@@ -58,7 +58,7 @@ Marks: ☐ not planned yet · 📝 step plan approved (ready to build) · ✅ do
 11. ✅ **Cookbook index with search and filters**  (requirements: R8, R3)
     - Change: instant client-side search and multi-tag filter with URL state; presets (decision pending); empty state.
     - Verify: filter-logic tests; browser check including back/forward and a shared URL.
-12. ☐ **Recipe page: scaling and cook mode**  (requirements: R9, R10, R11, R13)
+12. ✅ **Recipe page: scaling and cook mode**  (requirements: R9, R10, R11, R13)
     - Change: ingredient sections, 1x/1.5x/2x/3x control, cook mode with Wake Lock and indicator, source link and times.
     - Verify: scaling already tested; wake lock re-acquire logic tested; real-device check that the screen stays awake.
 
@@ -69,7 +69,7 @@ Marks: ☐ not planned yet · 📝 step plan approved (ready to build) · ✅ do
 
 ### Phase D: cutover and contract
 14. ☐ **Re-sync, parity audit, cutover**  (requirements: R4, R15, R16)
-    - Change: re-sync edits made to old pages since the first migration (delete and recreate lines per recipe); sitemap, feed, OG and metadata from the databases; deploy; remove react-notion-x and the unofficial client and legacy routes; root slug URLs answer with a permanent redirect to their nested URLs (`/portfolio/<slug>`).
+    - Change: re-sync edits made to old pages since the first migration (delete and recreate lines per recipe); sitemap, feed, OG and metadata from the databases; deploy; remove react-notion-x and the unofficial client and legacy routes; root slug URLs answer with a permanent redirect to their nested URLs (`/portfolio/<slug>`, and for recipes `/cookbook/<slug>`).
     - Verify: all 63 baseline paths resolve against the preview and production; `pnpm build` is faster than the 7.7 min baseline; no `notion-client` import remains.
 15. ☐ **Contract and clean-up**  (requirements: R15)  [mechanical]
     - Change: owner retires the old public Notion tree (after confirming production); drop `Legacy ID` columns; delete `scripts/content-migration/`, baseline screenshots and unused files; update readme, `.env.example` and `AGENTS.md`.

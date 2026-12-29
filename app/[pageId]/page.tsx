@@ -4,6 +4,7 @@ import { NotionPageRoute } from '@/components/NotionPageRoute'
 import { getPageData } from '@/lib/get-page-data'
 import { getSiteMap } from '@/lib/get-site-map'
 import { isDev, pageUrlOverrides } from '@/lib/config'
+import { withoutSiteOwnedPages } from '@/lib/notion/slug'
 import { createPageMetadata } from '@/lib/page-metadata'
 
 interface DynamicPageProps {
@@ -30,7 +31,9 @@ export async function generateStaticParams() {
     ])
   ]
 
-  return pageIds.map((pageId) => ({ pageId }))
+  // Departure from "legacy is untouched" (step 12): the new site owns these
+  // pages, and prerendering both overwrote them. Step 14 deletes this route.
+  return withoutSiteOwnedPages(pageIds).map((pageId) => ({ pageId }))
 }
 
 export async function generateMetadata({

@@ -18,7 +18,7 @@ describe('RecipeCard', () => {
 
     expect(screen.getByRole('link', { name: 'Barbacoa' })).toHaveAttribute(
       'href',
-      '/barbacoa'
+      '/cookbook/barbacoa'
     )
     expect(
       screen.getByRole('heading', { level: 3, name: 'Barbacoa' })

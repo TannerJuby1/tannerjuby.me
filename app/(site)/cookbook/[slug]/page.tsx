@@ -1,0 +1,88 @@
+import { Container } from '@mantine/core'
+import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
+
+import { BlockRenderer } from '@/components/modules/blocks/BlockRenderer'
+import { RecipePage } from '@/components/modules/recipe/RecipePage'
+import {
+  getIngredients,
+  getRecipeBody,
+  getRecipeLines,
+  getRecipes
+} from '@/lib/notion/data'
+import {
+  groupLines,
+  indexIngredients,
+  linesForRecipe
+} from '@/lib/recipes/ingredients'
+import { toScalableSections } from '@/lib/recipes/display'
+
+// One hour, like the cached Notion reads. A recipe added in Notion after the
+// build is rendered on its first visit; `Published` off makes it a 404 after
+// the next revalidation.
+export const revalidate = 3600
+export const dynamicParams = true
+export const maxDuration = 60
+
+type RecipePageProps = { params: Promise<{ slug: string }> }
+
+export async function generateStaticParams() {
+  const recipes = await getRecipes()
+
+  return recipes.filter((recipe) => recipe.slug).map(({ slug }) => ({ slug }))
+}
+
+async function findRecipe(slug: string) {
+  return (await getRecipes()).find((recipe) => recipe.slug === slug)
+}
+
+export async function generateMetadata({
+  params
+}: RecipePageProps): Promise<Metadata> {
+  const { slug } = await params
+  const recipe = await findRecipe(slug)
+
+  // The page calls notFound() for an unknown slug; metadata just needs a title.
+  if (!recipe) {
+    return { title: 'Not found' }
+  }
+
+  return { title: recipe.title, description: recipe.overview || undefined }
+}
+
+export default async function CookbookRecipePage({ params }: RecipePageProps) {
+  const { slug } = await params
+  const recipe = await findRecipe(slug)
+
+  if (!recipe) {
+    notFound()
+  }
+
+  const [lines, ingredients, blocks] = await Promise.all([
+    getRecipeLines(),
+    getIngredients(),
+    getRecipeBody(recipe.id)
+  ])
+  const sections = toScalableSections(
+    groupLines(linesForRecipe(recipe.id, lines, indexIngredients(ingredients)))
+  )
+
+  return (
+    <Container size='lg' py='xl'>
+      <RecipePage
+        recipe={{
+          title: recipe.title,
+          overview: recipe.overview,
+          icon: recipe.icon,
+          tags: recipe.tags,
+          servings: recipe.servings,
+          totalMinutes: recipe.totalMinutes,
+          sourceUrl: recipe.sourceUrl
+        }}
+        sections={sections}
+      >
+        <BlockRenderer blocks={blocks} />
+      </RecipePage>
+    </Container>
+  )
+}
