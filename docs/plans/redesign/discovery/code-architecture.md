@@ -20,7 +20,7 @@ How should Notion reads, recipe logic and the one-off migration be organised so 
 - `scripts/content-migration/`: throwaway typed parsers and plan builders; deleted after cutover.
 - Relative imports inside modules that tests load use the `.ts` extension, enabled by `allowImportingTsExtensions` in `tsconfig.json` (type-checking is `noEmit`). Modules only the Next app loads may stay extensionless (`data.ts` imports `../config`).
 - Tests assert independent, hand-worked values and use real-shaped fixtures; only the Notion API is faked. A deliberately broken rule was run once to prove the parity test can fail.
-- Rendering plan (step 7): our own renderer for the block types in use (text, three heading levels, bulleted and numbered lists, bookmark, image, file, divider, rich-text links and annotations); unknown blocks are logged and shown safely; images via `next/image`.
+- Rendering plan (step 8): our own renderer for the block types in use (text, three heading levels, bulleted and numbered lists, bookmark, image, file, divider, rich-text links and annotations); unknown blocks are logged and shown safely; images via `next/image`.
 
 ## Consequences
 - The UI calls `describeLine`/`lineText` and the cached getters; it never parses text or touches Notion directly.

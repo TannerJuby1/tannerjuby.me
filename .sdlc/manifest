@@ -17,7 +17,7 @@ d9c079fd7e516dee23d1b137f58db64ab8eb260c769aefdc609440236571e1fd  .opencode/comm
 ba5dac8202c339a5cb92f9230a8b20f5db90b3780ae917df04d9ef698b7407c9  .opencode/skills/sdlc-commit/SKILL.md
 c87d2c48dafd35245c32df2c4fed57151b94ef7cba78aa5c70d660484021cb1c  .opencode/skills/sdlc-discovery/SKILL.md
 2c6228abf15eb6230f8236dc0c3ca357aa79168b1ef0e11cf87f4c1135fa1d23  .opencode/skills/sdlc-grill/SKILL.md
-c81f47b2d96f69698107e3a0c27f5565d272481a38f6f762c8a50c03ee283cc8  .opencode/skills/sdlc-implement-loop/SKILL.md
+fcaf44eb39964bb03f27d09ccd3ddfae9ea4ccdf9f5cf73ea52df06ef16aeed4  .opencode/skills/sdlc-implement-loop/SKILL.md
 15d9b06c67f9fa39fd17586e50ce15e67c79a0d2254cd3e70ff087c16211c802  .opencode/skills/sdlc-masterplan/SKILL.md
 e05b10e02ea1031bc10006068c804c1895e1054655a1743256e5819403fe6081  .opencode/skills/sdlc-pr/SKILL.md
 ad6d075b09dd9c639f4cbb4f24fab6a03281728c2f24a69478598414027bc8c6  .opencode/skills/sdlc-spec/SKILL.md
@@ -33,6 +33,10 @@ a6add3728e13b543970e9a6ebaccc6fc6255d1ca843f708a9a0a994792ec95f3  .sdlc/packs/ka
 819d890568fad0c9637454fd53cf441c72f26681b2e787f1c1f241e358a722f0  .sdlc/packs/karpathy/simplicity-first.md
 ff146e7384b3475e9c9cfb66014c837fa620a676e80520e95de78def2f11b116  .sdlc/packs/karpathy/surgical-changes.md
 9b7f28c756aab26d43693d68d977531a2349c5e94a91bc4fdc17838f98fbb99b  .sdlc/packs/karpathy/think-before-coding.md
+0510f48eb8756c391db8c3720b6c85d9ade823aaf576711e3df78070d9e22919  .sdlc/packs/mantine/PACK.md
+35151850932022f6230a55d3c29c1d9d4b92b4c6bf8ac3e8b7135fc9880cf080  .sdlc/packs/mantine/atomic-component-folders.md
+3284dfe6db9efa7fd6de5b4160421eead20c007c491571760f33368e590af8ec  .sdlc/packs/mantine/mantine-first.md
+b8b6a76d47d7a604c634f81191654f2ad3cd52bd319fd75537e63d0218eac06f  .sdlc/packs/mantine/style-props-then-scss-modules.md
 d6f36a9a5b9ca73f7b4e8156d772cf7234d32dcc9c15800e02ce019af2b5fb3e  .sdlc/packs/nextjs/PACK.md
 99ee18d2074d820da1d9f4a2cd3d0127f4ce323bb012c20f1ca1e5dc3e17e968  .sdlc/packs/nextjs/choose-revalidation-on-purpose.md
 1c14696750f34a204f7ef16cfea4c830aaca02e9ac112ae5c6a3cff9ce934b21  .sdlc/packs/nextjs/internal-links.md
@@ -74,4 +78,4 @@ b38a81565a57037ff99ec83449909b6523697b53b45b9354f3c2c30995da1d50  .sdlc/template
 cf09e772e8aaeb3f335ea3fe21d7c258dc301f2f64b42c13735b5c54fbefe445  .sdlc/templates/master-plan.md
 137aa5db05b9c180ef031323dab1a2fb835fc4b9c720cfdd4e9bde33e15664a6  .sdlc/templates/pr.md
 99376f150be7c66af5d7943cb6dfa7a992f6f1606e19ba5d6cf9405daf2588d9  .sdlc/templates/spec.md
-4fdb82a32ca1cd2a68375e4a04140a7fd67c6daab458697b074a6d15ad89a802  .sdlc/templates/step.md
+ca6c403441f7638239f62ffc56a32fc1e60c188d93b1139265d08cc11c1faf2d  .sdlc/templates/step.md

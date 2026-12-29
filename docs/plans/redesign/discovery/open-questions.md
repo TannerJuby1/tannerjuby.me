@@ -6,7 +6,7 @@ What is undecided, unverified or deliberately parked?
 
 ## Evidence / items
 **Unverified**
-- Notion webhooks on the Free plan (needs a deployed URL and the connection). Plan step 12.
+- Notion webhooks on the Free plan (needs a deployed URL and the connection). Plan step 13.
 - Whether a published Notion page stays public after a move (not tested, so the old tree was never moved).
 - Whether Databricks Apps (the owner's planned FastAPI and React project) can be opened publicly by visitors.
 

@@ -20,5 +20,5 @@ Approved: <date>
 - Not mine (changed before the step): <files or none>
 - Verify results:
 - Review findings and rounds:
-- Disputes:
+- Disputes (finding, both sides, your ruling and date):
 - Changes requested by the developer:

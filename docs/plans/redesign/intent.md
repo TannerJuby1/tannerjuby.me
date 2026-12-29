@@ -26,4 +26,4 @@ The site is a fork of a Notion-powered starter with minimal branding: the owner'
 ## Size check
 Looks like an epic (several capabilities: brand, CMS restructure, API migration, cookbook features, delivery pipeline). Kept as one plan because `/sdlc-plan-epic` does not exist yet; the master plan marks the seams where it would split into stories.
 
-Approved: pending review (decisions were approved in conversation on 2026-12-28; this document awaits the owner's read-through)
+Approved: 2026-12-29

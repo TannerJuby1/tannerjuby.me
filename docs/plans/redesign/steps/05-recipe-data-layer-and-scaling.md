@@ -17,7 +17,7 @@ tdd, notion (structure-content-for-the-features), karpathy.
 - All 582 live lines described at 1, 1.5, 2 and 3x → 2,328 combinations, no NaN, blank or broken text; muffins at 2x and pie crust at 1.5x read by eye.
 
 ## Functional checks (for the developer to try by hand)
-1. (None in a browser yet; the UI comes in step 11.)
+1. (None in a browser yet; the UI comes in step 12.)
 
 Approved: retrospective
 

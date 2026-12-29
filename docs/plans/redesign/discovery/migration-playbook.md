@@ -26,7 +26,7 @@ Reader / transformer / writer, with the parsing in the repo (`scripts/content-mi
 - Pitfalls to avoid next time: wrap an interpolated regex alternation in a group; paginate with the SDK; scripted edits to files the formatter has already reflowed silently miss, so check the diff; never blanket-replace a page body that has children.
 
 ## Open questions
-- Build the re-sync before cutover (step 13).
+- Build the re-sync before cutover (step 14).
 
 ## Links
 - steps/04; `scripts/content-migration/*`; pack `notion` (migrate-content-expand-then-contract, schema-tolerant-reads).

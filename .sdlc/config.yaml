@@ -9,7 +9,7 @@ commands:                    # what the verifier runs; empty = read AGENTS.md / 
   typecheck: "pnpm test:typecheck"
   test_changed: "pnpm test:unit"   # unit suites are listed explicitly in package.json: add new suites there
   test_all: "pnpm test"
-packs: [karpathy, ponytail, tdd, react, security, nextjs, notion]   # core is always on; tdd wins over ponytail's one-check on tests
+packs: [karpathy, ponytail, tdd, react, security, nextjs, notion, mantine]   # core is always on; tdd wins over ponytail's one-check on tests
 disable: []                  # policy names to switch off
 feature_docs: ask            # ask | always | never
 story_id: never              # no tracker for this personal project

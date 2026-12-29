@@ -18,11 +18,23 @@ criteria. A FAIL goes back to the implementer as a blocking finding.
 Merge the findings. Say which model reviewed. The reviewers must not be the implementer's model family when the config allows;
 if `/sdlc-models` warned they are, say so.
 
-**Correct.** If any finding is **blocking**, send them to the *same* implementer session. It fixes or Disputes each. Run verify and
-review again. After `correction_cap` rounds with blocking findings left, or if a finding contradicts the plan or another finding,
-stop and put the decision to the developer with both sides quoted.
+**Correct.** Every **blocking** finding goes to the *same* implementer session first, never straight to the developer. The implementer
+fixes each one or **Disputes** it with a reason. Run verify and review again; give each reviewer the Disputes that concern its
+findings, so it can withdraw the finding or keep it with a reason. A finding that the reviewer withdraws, or that the next round no longer
+raises, is resolved. A Dispute is **unresolved** when the reviewer keeps the finding after `correction_cap` rounds, or when a finding
+contradicts the plan, the spec, or another finding. Non-blocking findings are listed at validation; they never stop the loop.
+
+**Escalate.** When any Dispute is unresolved, **stop the loop and do not go to validation.** Run it like a grill (`sdlc-grill`) in the
+main conversation:
+1. One numbered question per unresolved Dispute, at most 5 per round, the ones that change the code or the plan first.
+2. For each: the finding (policy or plan line, file:line), the implementer's reasoning, the reviewer's reply, the options, and **your
+   recommended answer** with one line of why. Quote both sides; do not summarise them away.
+3. Wait for the developer's answers. Do not continue, commit, or pick a side yourself.
+4. Record each ruling under Disputes in the step file (who decided, the answer). Send the rulings to the implementer; if a ruling means
+   a policy or plan departure, say so in the log so it reaches the commit message. Re-run verify and the affected reviews.
+Repeat until no Dispute is unresolved, then continue.
 
 **Log.** Write verify output, findings per round, Disputes and decisions under `## Implementation log` of the step file.
-Then go to validation: give the developer the functional checks, the list of files that will be staged (by name), a short explanation
+Then, only when nothing is unresolved, go to validation: give the developer the functional checks, the list of files that will be staged (by name), a short explanation
 of the code (under 6 lines), and the drafted commit message. Wait for "approve" or changes. Changes requested go to the implementer
 and the loop re-runs verify and the affected reviews.

@@ -30,4 +30,4 @@ Webhook plus tags. A signed route verifies the Notion webhook and calls `revalid
 - A page that was fetched more than an hour before a visit may carry an expired image URL; the image pipeline must tolerate it.
 
 ## Links
-- design.md decision 3; spec R5, R6; step 12; `lib/notion/data.ts`; pack `nextjs` (choose-revalidation-on-purpose), pack `notion` (read-at-revalidation-not-per-visit).
+- design.md decision 3; spec R5, R6; step 13; `lib/notion/data.ts`; pack `nextjs` (choose-revalidation-on-purpose), pack `notion` (read-at-revalidation-not-per-visit).

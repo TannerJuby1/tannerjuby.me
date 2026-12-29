@@ -20,7 +20,7 @@ What personal data and secrets does this project touch, and how is each kept saf
 - Avatar and hero were uploaded to Notion as sanitized JPEGs. Anything served from Notion goes through `next/image`, which strips metadata even if a future upload carries it.
 - The phone number and email were copied from the already-public resume into Site Settings; the owner may clear them and the site omits empty fields.
 - The CMS stays private (outside the public tree, never shared to the web); the site reads it with a read-only connection. The token is `NOTION_TOKEN`, server-only (no `NEXT_PUBLIC_`), never pasted into chat, set in `.env.local` and in Vercel. The PAT is not used in production.
-- Webhook endpoint (step 12) verifies Notion's signature and a manual refresh route needs a secret.
+- Webhook endpoint (step 13) verifies Notion's signature and a manual refresh route needs a secret.
 
 ## Consequences
 - A check for metadata in `public/` should run in CI or the pre-commit step (not built yet).

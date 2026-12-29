@@ -21,7 +21,7 @@ Replace this project's hand-adapted lite-sdd workflow with basic-sdlc, carry ove
 
 ## Consequences
 - basic-sdlc's three README, MASTERPLAN and workflow edits in its working tree were the owner's own uncommitted work and were not touched; all additions there are new files, plus one detection hint in `sdlc-init.md`.
-- `/sdlc-status` finds this plan through `branch: redesign/v2`; step plans for steps 6 to 14 are written when each starts.
+- `/sdlc-status` finds this plan through `branch: redesign/v2`; step plans for steps 6 to 15 are written when each starts.
 
 ## Open questions
 - Whether to install the `research` and `domain-modeling` library skills.

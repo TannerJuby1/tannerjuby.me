@@ -24,4 +24,4 @@ Approved: retrospective; owner directed the model (many-to-many), the variant ru
 ## Implementation log
 - Commits: `e29e4e4`, `980229c`, `91a668e`, `a8cca2e`, `3e53376`, `13fa608`, `a0bfcaf`.
 - Writes went through the owner's Notion connector (the site connection is read-only), driven by a local helper server; the old pages were never modified.
-- Open: the writer is create-only; re-sync before cutover (step 13).
+- Open: the writer is create-only; re-sync before cutover (step 14).
