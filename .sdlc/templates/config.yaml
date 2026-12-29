@@ -1,0 +1,38 @@
+# .sdlc/config.yaml  (committed; /sdlc-init writes it, --update never overwrites it)
+base_branch: main
+docs_dir: docs/plans         # each /sdlc-plan-story creates <docs_dir>/<slug>/
+rules_dir: rules             # where your own rules live
+rules_ignore: []             # rule files deliberately not wired
+commands:                    # what the verifier runs; empty = read AGENTS.md / ask
+  preamble: ""               # run before every command, e.g. shell setup (nvm, rbenv)
+  lint: ""
+  typecheck: ""
+  test_changed: ""           # fast checks per step
+  test_all: ""               # full suite (integration verify)
+packs: [karpathy, tdd]       # shipped packs switched on; core is always on
+disable: []                  # policy names to switch off
+feature_docs: ask            # ask | always | never
+story_id: ask                # ask | never
+commit_prefix: "Step {n}"    # {n} = the step; "Step {epic_step}.{n}" inside an epic
+pr:
+  draft: true
+  labels: []
+  release_note: true
+  commit_log: append         # append | none
+correction_cap: 3
+
+models:                      # provider/model, as listed by `opencode models`. Apply with /sdlc-models
+  main: claude-agent/sonnet
+  default: claude-agent/sonnet
+  implementer: claude-agent/sonnet
+  implementer_light: claude-agent/haiku
+  recon: claude-agent/haiku
+  verifier: claude-agent/haiku
+  curator: claude-agent/haiku
+  plan_auditor: claude-agent/haiku
+  spec_critic: claude-agent/sonnet
+  step_reviewer: claude-agent/sonnet
+  policy_reviewer: claude-agent/sonnet
+  # your own overrides: .sdlc/config.local.yaml (gitignored), `models:` only
+
+skip: []                     # recon spec_critic risk_profile step_recon curate step_review policy_review plan_audit integration_verify

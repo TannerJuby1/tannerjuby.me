@@ -47,3 +47,7 @@ yarn-error.log*
 
 # baseline screenshots are local reference only (large)
 /docs/baseline/screenshots/
+# >>> basic-sdlc (managed by install.sh)
+.sdlc/config.local.yaml
+.opencode/opencode.json
+# <<< basic-sdlc
