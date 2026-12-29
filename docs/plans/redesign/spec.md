@@ -8,7 +8,7 @@ Redesign the site (Topo Dark) on Next.js, driven by a private, structured Notion
 
 ## Requirements
 ### R1. Approved look
-- Given the approved Topo Dark design, when any page renders, then it uses the moss-green dark theme by default with a light option, nav Portfolio / Cookbook / Resume, and no photo-library section.
+- Given the approved Topo Dark design, when any page renders, then it uses the moss-green Topo Dark theme and a light option, starting in whichever the visitor's system prefers (a stored choice wins), nav Portfolio / Cookbook / Resume, and no photo-library section.
 ### R2. Home page from Notion
 - Given Site Settings (headline, subheadline, location, currently, avatar, hero images) and Featured checkboxes, when the owner edits them, then the home page shows them; one hero image is static, two or more loop as a slideshow that pauses on hover or focus and honors reduced motion.
 ### R3. Notion is the CMS
@@ -48,6 +48,7 @@ Component structure, CSS module layout, animation easing and exact spacing; file
 
 ## Testing decisions
 - Pure logic (slugs, mappers, joins, scaling, filters, webhook signature check) gets `node:test` unit tests with real-shaped fixtures; only the Notion API is mocked.
+- Components get a Vitest and Testing Library test in their own folder, rendered inside `MantineProvider`; they assert what a user sees and does.
 - Pages are verified in a browser: desktop and mobile, light and dark, keyboard, hydration and console clean.
 - Parity: a script requests every path in `docs/baseline/paths.txt` plus the four unlisted live paths against a preview.
 - Data audits run through the site's own read path after any Notion change (counts, relations, slugs).
@@ -57,8 +58,10 @@ Component structure, CSS module layout, animation easing and exact spacing; file
 Hosting personal projects on subdomains (a separate plan), "find a recipe from what I have" and an "add to Reminders" button (the data supports them; separate plans), a metric/imperial switch, comments or accounts, editing content on the site, a newsletter.
 
 ## Risk profile
-- Packs that apply: core, karpathy, ponytail, tdd, react, security, nextjs, notion
+- Packs that apply: core, karpathy, ponytail, tdd, react, security, nextjs, notion, mantine
 - Stakes: medium, because it is a public personal site with live URLs and search ranking, handles a Notion token and a webhook endpoint, and publishes personal photos.
 - Concerns no policy covers: Notion Free-plan webhook availability is unverified; Notion-hosted image URLs expire in about an hour; Vercel Hobby function limits; the synced Documents folder can create duplicate files.
 
-Approved: pending review
+
+
+Approved: 2026-12-29

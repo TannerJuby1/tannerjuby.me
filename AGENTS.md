@@ -5,6 +5,8 @@
 - no semicolons
 - oxfmt for formatting (`pnpm fix:format`)
 - oxlint for linting (`pnpm fix:lint`)
+- new UI (under `app/(site)/`) is built with Mantine: Mantine components first, style props before SCSS modules (`Name.module.scss`), the `style` prop only as a last resort; theme in `lib/theme/theme.ts`. Legacy pages and `components/Notion*` do not use Mantine and are untouched until cutover.
+- one folder per component: `Name.tsx`, `Name.test.tsx`, `index.ts` (+ `Name.module.scss` if needed), under `components/templates/`, `components/modules/<feature>/` or `components/shared/<kind>/`; imports point downward only
 
 ## How we work
 
@@ -41,7 +43,7 @@ This project uses [basic-sdlc](~/Documents/Development/AI/basic-sdlc), installed
 
 ## Testing
 
-`pnpm test` runs typecheck, lint, format and unit tests. Unit tests use `node:test` and `node:assert/strict`, run by `pnpm test:unit`, which lists each suite explicitly: add a new test file to that script. Mock only external APIs; assert independent expected values, not the implementation's own algorithm. Visual changes are checked in a browser (mobile, light and dark, keyboard, no console errors).
+`pnpm test` runs typecheck, lint, format, unit tests and component tests. Logic tests use `node:test` and `node:assert/strict`, run by `pnpm test:unit`, which lists each suite explicitly: add a new test file to that script. Component tests (`components/**/*.test.tsx`) use Vitest and Testing Library, run by `pnpm test:components`; render through `test-utils/render.tsx` (inside `MantineProvider`) and assert what the user sees. Mock only external APIs; assert independent expected values, not the implementation's own algorithm. Visual changes are checked in a browser (mobile, light and dark, keyboard, no console errors).
 
 <!-- BEGIN:nextjs-agent-rules -->
 

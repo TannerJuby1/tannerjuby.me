@@ -10,7 +10,7 @@ skip: []
 Status: in progress
 
 ## Summary
-Redesign tannerjuby.me with the approved Topo Dark look on a private, structured Notion CMS read through the official API, with webhook-fresh pages, cookbook search and filters, ingredient scaling and a cook mode. This is epic-sized (14 steps). It is kept as one plan because `/sdlc-plan-epic` does not exist; the phases below are where it would split into stories.
+Redesign tannerjuby.me with the approved Topo Dark look on a private, structured Notion CMS read through the official API, with webhook-fresh pages, cookbook search and filters, ingredient scaling and a cook mode. This is epic-sized (15 steps). It is kept as one plan because `/sdlc-plan-epic` does not exist; the phases below are where it would split into stories.
 
 ## Goals and non-negotiables
 - Notion stays the CMS; a new row in Recipes or Portfolio Items is a new page; no per-visit Notion calls; official API only.
@@ -40,35 +40,38 @@ Marks: ☐ not planned yet · 📝 step plan approved (ready to build) · ✅ do
    - Verify: 86 unit tests; all 582 lines described at 1, 1.5, 2 and 3x with no broken output.
 
 ### Phase B: pages as vertical slices (each is reviewable in a browser)
-6. ☐ **Check the legacy build, then the shell and home page**  (requirements: R1, R2, R14, R16)
-   - Change: run `pnpm build` on the current branch first; design tokens, fonts, nav, footer, theme toggle; home reading Site Settings (hero slideshow, avatar, featured items); avatar and hero through `next/image`.
-   - Verify: browser check desktop/mobile, light/dark, keyboard, no console errors; editing the headline in Notion changes the page after revalidation; hero with 1 and with 3 images.
-7. ☐ **Block renderer and image pipeline**  (requirements: R5, R14)
+6. ✅ **Mantine foundation**  (requirements: R1, R16)
+   - Change: run `pnpm build` on the current branch first; install Mantine, PostCSS preset and SCSS; Vitest and Testing Library with a custom render; Topo Dark theme (`createTheme`, fonts via `next/font`); route group `app/(site)/` with `MantineProvider` and `ColorSchemeScript`; shared color-scheme preference with the legacy pages; the `mantine` pack rules enabled; a throwaway theme-check page.
+   - Verify: `pnpm test` passes with a Vitest run; baseline and after builds pass; legacy pages look the same as the baseline screenshots (no Mantine CSS leak); theme-check page renders in dark and light.
+7. ☐ **Shell and home page**  (requirements: R1, R2, R14, R16)
+   - Change: nav, footer and theme toggle built from Mantine components; remove the theme-check page; home reading Site Settings (hero slideshow, avatar, featured items); avatar and hero through `next/image`.
+   - Verify: browser check desktop/mobile, light/dark, keyboard, no console errors; legacy pages unchanged; editing the headline in Notion changes the page after revalidation; hero with 1 and with 3 images.
+8. ☐ **Block renderer and image pipeline**  (requirements: R5, R14)
    - Change: render every block type in use (text, headings, bulleted and numbered lists, bookmark, image, file, divider, rich-text links); Notion images via `next/image`; unknown blocks logged and shown safely.
    - Verify: tests on block fixtures; render every migrated page body; images show with no stale URLs after an hour.
-8. ☐ **Portfolio index and project pages**  (requirements: R7, R3)
+9. ☐ **Portfolio index and project pages**  (requirements: R7, R3)
    - Change: index with search and type/tag filters; project pages from page bodies; "Open project" button.
    - Verify: browser check; `Published` off hides a page; all 12 slugs resolve.
-9. ☐ **Resume page**  (requirements: R12)
+10. ☐ **Resume page**  (requirements: R12)
    - Change: resume layout from Resume Entries, Skill Groups, Site Settings; PDF link; phone only when set.
    - Verify: content matches the old resume page entry for entry.
-10. ☐ **Cookbook index with search and filters**  (requirements: R8, R3)
+11. ☐ **Cookbook index with search and filters**  (requirements: R8, R3)
     - Change: instant client-side search and multi-tag filter with URL state; presets (decision pending); empty state.
     - Verify: filter-logic tests; browser check including back/forward and a shared URL.
-11. ☐ **Recipe page: scaling and cook mode**  (requirements: R9, R10, R11, R13)
+12. ☐ **Recipe page: scaling and cook mode**  (requirements: R9, R10, R11, R13)
     - Change: ingredient sections, 1x/1.5x/2x/3x control, cook mode with Wake Lock and indicator, source link and times.
     - Verify: scaling already tested; wake lock re-acquire logic tested; real-device check that the screen stays awake.
 
 ### Phase C: delivery
-12. ☐ **Content pipeline**  (requirements: R5, R6)
+13. ☐ **Content pipeline**  (requirements: R5, R6)
     - Change: signed webhook route, tag revalidation with `expire: 0`, manual secret route, 1 h fallback; CI runs `pnpm test` and `pnpm build` on pull requests.
     - Verify: signature tests; on a preview, add a test recipe in Notion and see it within about a minute with no redeploy; confirm Free-plan webhook delivery.
 
 ### Phase D: cutover and contract
-13. ☐ **Re-sync, parity audit, cutover**  (requirements: R4, R15, R16)
+14. ☐ **Re-sync, parity audit, cutover**  (requirements: R4, R15, R16)
     - Change: re-sync edits made to old pages since the first migration (delete and recreate lines per recipe); sitemap, feed, OG and metadata from the databases; deploy; remove react-notion-x and the unofficial client and legacy routes.
     - Verify: all 63 baseline paths resolve against the preview and production; `pnpm build` is faster than the 7.7 min baseline; no `notion-client` import remains.
-14. ☐ **Contract and clean-up**  (requirements: R15)  [mechanical]
+15. ☐ **Contract and clean-up**  (requirements: R15)  [mechanical]
     - Change: owner retires the old public Notion tree (after confirming production); drop `Legacy ID` columns; delete `scripts/content-migration/`, baseline screenshots and unused files; update readme, `.env.example` and `AGENTS.md`.
     - Verify: site still serves every path; `pnpm test` and `pnpm build` pass; no references to removed code.
 
@@ -76,6 +79,7 @@ Marks: ☐ not planned yet · 📝 step plan approved (ready to build) · ✅ do
 - 2026-12-28: Planning conversation. Findings: the "uncommitted work" was one unpushed commit; the live sitemap advertised a non-resolving domain and omitted four live recipes; the Notion refresh behavior is Vercel ISR, not react-notion-x. Decisions: official API, private structured CMS, webhook freshness, Topo Dark design (discovery/decision-log.md has the full sequence).
 - 2026-12-28: Steps 1 to 5 built on branch `redesign/v2` (commits `99ba235` through `e4633b5`, listed in steps/). The owner then asked to review before any commit; from this point nothing is committed without review.
 - 2026-12-28: Adopted basic-sdlc in place of lite-sdd; added `nextjs` and `notion` packs and the `sdlc-discovery` skill to basic-sdlc; wrote this plan from the conversation as a retrospective (documents are marked "pending review", not approved).
-- Deviation: 14 steps is more than a story (3 to 8). Planned as one because there is no epic planner yet.
+- Deviation: 15 steps is more than a story (3 to 8). Planned as one because there is no epic planner yet.
 
-Approved: pending review
+
+Approved: 2026-12-29

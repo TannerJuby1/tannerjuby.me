@@ -9,6 +9,9 @@ export default {
     ]
   },
   staticPageGenerationTimeout: 300,
+  experimental: {
+    optimizePackageImports: ['@mantine/core', '@mantine/hooks']
+  },
   images: {
     remotePatterns: [
       { protocol: 'https', hostname: 'www.notion.so' },

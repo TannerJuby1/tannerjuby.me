@@ -23,6 +23,7 @@
     "test:format": "oxfmt --check",
     "test:lint": "oxlint",
     "test:typecheck": "tsc --noEmit",
+    "test:components": "vitest run",
     "test:unit": "node --experimental-strip-types --test lib/merge-navigation-record-maps.test.ts lib/notion/slug.test.ts lib/notion/properties.test.ts lib/notion/queries.test.ts scripts/content-migration/ingredient.test.ts scripts/content-migration/recipe.test.ts scripts/content-migration/resume.test.ts scripts/content-migration/catalog.test.ts lib/recipes/scale.test.ts lib/recipes/ingredients.test.ts",
     "fix": "run-s fix:*",
     "fix:format": "oxfmt",
@@ -31,6 +32,8 @@
   "dependencies": {
     "@keyvhq/core": "^2.2.7",
     "@keyvhq/redis": "^2.2.7",
+    "@mantine/core": "9.9.2",
+    "@mantine/hooks": "9.9.2",
     "@notionhq/client": "5.35.2",
     "@vercel/analytics": "^1.4.1",
     "@vercel/speed-insights": "^1.1.0",
@@ -60,17 +63,27 @@
   },
   "devDependencies": {
     "@fisch0920/config": "^2.1.4",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
     "@types/node": "^26.4.1",
     "@types/prismjs": "^1.26.6",
     "@types/react": "^19.2.18",
     "@types/react-body-classname": "^1.1.10",
     "@types/rss": "^0.0.32",
+    "jsdom": "^31.3.0",
     "npm-run-all2": "^9.0.3",
     "oxfmt": "^0.66.0",
     "oxlint": "^1.81.0",
     "oxlint-tsgolint": "^7.0.2001",
+    "postcss": "^8.5.35",
+    "postcss-preset-mantine": "^1.18.0",
+    "postcss-simple-vars": "^7.0.1",
+    "sass": "1.109.0",
     "simple-git-hooks": "^2.14.0",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   },
   "simple-git-hooks": {
     "pre-commit": "npx lint-staged"
