@@ -43,7 +43,7 @@ Marks: ☐ not planned yet · 📝 step plan approved (ready to build) · ✅ do
 6. ✅ **Mantine foundation**  (requirements: R1, R16)
    - Change: run `pnpm build` on the current branch first; install Mantine, PostCSS preset and SCSS; Vitest and Testing Library with a custom render; Topo Dark theme (`createTheme`, fonts via `next/font`); route group `app/(site)/` with `MantineProvider` and `ColorSchemeScript`; shared color-scheme preference with the legacy pages; the `mantine` pack rules enabled; a throwaway theme-check page.
    - Verify: `pnpm test` passes with a Vitest run; baseline and after builds pass; legacy pages look the same as the baseline screenshots (no Mantine CSS leak); theme-check page renders in dark and light.
-7. ☐ **Shell and home page**  (requirements: R1, R2, R14, R16)
+7. ✅ **Shell and home page**  (requirements: R1, R2, R14, R16)
    - Change: nav, footer and theme toggle built from Mantine components; remove the theme-check page; home reading Site Settings (hero slideshow, avatar, featured items); avatar and hero through `next/image`.
    - Verify: browser check desktop/mobile, light/dark, keyboard, no console errors; legacy pages unchanged; editing the headline in Notion changes the page after revalidation; hero with 1 and with 3 images.
 8. ☐ **Block renderer and image pipeline**  (requirements: R5, R14)

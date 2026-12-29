@@ -6,6 +6,8 @@ import { JetBrains_Mono, Space_Grotesk } from 'next/font/google'
 import type { ReactNode } from 'react'
 
 import { SiteProviders } from '@/components/templates/SiteProviders'
+import { SiteShell } from '@/components/templates/SiteShell'
+import { github, linkedin } from '@/lib/config'
 import { themeStorageKey } from '@/lib/theme/theme'
 
 const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], display: 'swap' })
@@ -24,7 +26,13 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
         fontFamily={spaceGrotesk.style.fontFamily}
         monoFontFamily={jetBrainsMono.style.fontFamily}
       >
-        {children}
+        <SiteShell
+          year={new Date().getFullYear()}
+          githubUrl={github && `https://github.com/${github}`}
+          linkedinUrl={linkedin && `https://www.linkedin.com/in/${linkedin}`}
+        >
+          {children}
+        </SiteShell>
       </SiteProviders>
     </>
   )

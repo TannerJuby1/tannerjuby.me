@@ -1,6 +1,6 @@
 # Step 7: Shell and home page
 Requirements: R1, R2, R14, R16      Mechanical: no
-Status: ☐ draft   (always the same mark as this step in master-plan.md)
+Status: ✅ done   (always the same mark as this step in master-plan.md)
 
 ## What changes
 Prerequisite: step 6 (Mantine, theme, Vitest, `(site)` route group, `SectionHeading`) is done. Legacy pages stay untouched until their own steps. Follows the `mantine` pack.
@@ -42,11 +42,17 @@ Not in this step: block renderer (8), portfolio, resume, cookbook and recipe pag
 5. Click Portfolio, Cookbook, Resume in the nav, then toggle the theme and go back → each legacy page loads unchanged and the theme stays what you picked.
 6. Tick or untick Featured on a recipe and a project → the home lists change.
 
-Approved: 
+Approved: 2026-12-29
 
 ## Implementation log
-- Not mine (changed before the step): none of the code. The working tree already holds the uncommitted plan edits (documents re-opened for approval, `discovery/component-library.md`, `.sdlc/` pack update); 18 commits ahead of `main`, 0 behind.
-- Verify results:
-- Review findings and rounds:
-- Disputes:
-- Changes requested by the developer:
+- Preflight (2026-12-29): on `redesign/v2`, working tree clean (no files "not mine"); `main` is 0 commits ahead of this branch. Step 6 is done.
+- Verify results: `pnpm test` passes (typecheck, lint, format; `node:test` 99 pass / 0 fail; Vitest 15 files, 35 tests). `pnpm build` passes after review round 1: 69/69 pages, `/` revalidates every 30 minutes. Two earlier builds failed on Notion 429 rate limits in legacy pages (`/tanner-juby`, `/sourdough-banana-muffins`), not in new code; the baseline-screenshot and browser checks are not done.
+- Tests-first: the unit tests (`lib/home/slideshow.test.ts`, `lib/home/featured.test.ts`) were run before their modules existed and failed (2 suites failed, module not found), then passed (12 tests). The component tests were run before any component existed and failed (9 files, "Failed to resolve import"), then passed (31 tests). Round 1 fixes were also tests-first: `getPagePath` in `slug.test.ts` failed (1 failure), and the LinkCard, LinkAnchor, LinkButton and SiteError tests failed on missing modules (4 files) before the code was written.
+- Deviations: `next.config.js` allows `prod-files-secure.s3.us-west-2.amazonaws.com` for signed Notion image URLs (host not verified against real data); the hero avatar fallback is a Mantine `Avatar` with "TJ" initials instead of a bundled placeholder file; the brand ("TJ", "tanner.juby") and the footer name are hardcoded to match the mockup. Round 1: new `getPagePath` in `lib/notion/slug.ts` (the legacy `mapPageUrl` needs a Notion record map and does not fit slug routes); client leaf primitives `LinkCard`, `LinkAnchor`, `LinkButton`; `app/(site)/error.tsx` with `SiteError`.
+- Review findings and rounds (reviewers: GPT-6 Luna): round 1 raised 4 blocking findings, all fixed (nextjs internal-links and server-client-boundaries, react typed-and-complete-ui, tdd tests-first log); round 2 withdrew them and raised no new blocking ones. Non-blocking, left as is: the unplanned S3 host in `next.config.js`. After the slide indicators, a review found one blocking (inline `<svg>` in ThemeToggle needed a why-comment; fixed) and one non-blocking (timer-restart test strengthened to fail on a stale or duplicate interval; done).
+- Disputes: the implementer disputed the loading-state half of react/typed-and-complete-ui (the page is prerendered and revalidated, so no visitor waits); the reviewer accepted it. None unresolved.
+- Changes requested by the developer: HeroSlideshow gets clickable slide indicators (2+ images only, labelled group "Choose slide", `aria-current` on the active dot; picking a slide restarts the 6 s timer via `index` in the effect deps). Tests-first: 3 of the 4 new tests failed before the change (the fourth, no indicators for 0 or 1 image, passed trivially), then all 11 slideshow tests passed.
+- Also changed at the developer's request: ThemeToggle icon is an inline SVG (the text glyph sat off-centre); the hero overlay gradient is vertical and the hero's bottom border is removed.
+- Final verify (after all changes): `pnpm test` passes (typecheck, lint, format, `node:test` 99 pass, Vitest 15 files / 39 tests). Last full `pnpm build` was before the indicator, toggle and gradient edits (69/69 pages).
+- Known issue (deferred to step 8): signed Notion image URLs in cached pages can expire before revalidation (S3 `ExpiredToken` after about 30 minutes), so hero and avatar images can break after a quiet period or deploy. Planned fix: a stable image route that resolves the current signed URL at request time.
+- Not done: the baseline-screenshot comparison of legacy pages; the developer ran the home page in the browser.

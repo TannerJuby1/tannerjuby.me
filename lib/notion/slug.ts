@@ -19,3 +19,8 @@ export function getPageSlug(
   const explicit = normalizeTitle(slugProperty)
   return explicit || normalizeTitle(title)
 }
+
+// Recipes and portfolio items are served at the site root, as the old site did.
+export function getPagePath(slug: string): string {
+  return `/${slug}`
+}

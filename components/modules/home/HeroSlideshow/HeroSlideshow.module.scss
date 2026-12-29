@@ -1,0 +1,39 @@
+.root {
+  overflow: hidden;
+}
+
+.slides {
+  position: absolute;
+  inset: 0;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 800ms ease;
+
+  &[data-active='true'] {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.image {
+  object-fit: cover;
+}
+
+// Fades the photo down into the page background so the text stays readable
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--mantine-color-body) 25%, transparent),
+    color-mix(in srgb, var(--mantine-color-body) 70%, transparent) 55%,
+    var(--mantine-color-body) 92%
+  );
+}

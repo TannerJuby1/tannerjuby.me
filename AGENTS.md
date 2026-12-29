@@ -32,7 +32,8 @@ This project uses [basic-sdlc](~/Documents/Development/AI/basic-sdlc), installed
 
 | Area | Where |
 | --- | --- |
-| Routes and layouts | `app/` (`page.tsx`, `[pageId]/`, `layout.tsx`) |
+| Routes and layouts | `app/` (`layout.tsx`, legacy `[pageId]/`); new pages in `app/(site)/` (`page.tsx` is the home page, `layout.tsx` adds Mantine and `SiteShell`) |
+| New UI components | `components/templates/` (`SiteShell`, `SiteProviders`), `components/modules/home/` (header, footer, hero, featured sections), `components/shared/primitives/` (`SectionHeading`, `ThemeToggle`); pure logic for them in `lib/home/` |
 | Notion reads (new) | `lib/notion/` (client, queries, mappers, tagged cached getters in `data.ts`) |
 | Recipe logic (new) | `lib/recipes/` (join, ingredient families, scaling) |
 | Legacy Notion rendering | `components/NotionPage.tsx`, `lib/notion.ts`, `lib/resolve-notion-page.ts` (to be removed) |

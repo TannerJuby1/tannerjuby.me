@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
-import { getPageSlug, normalizeTitle } from './slug.ts'
+import { getPagePath, getPageSlug, normalizeTitle } from './slug.ts'
 
 const read = (path: string) =>
   readFileSync(new URL(path, import.meta.url), 'utf8')
@@ -74,4 +74,9 @@ test('an explicit Slug property wins over the title; blank falls back', () => {
   assert.equal(getPageSlug('Sourdough Bread', ''), 'sourdough-bread')
   assert.equal(getPageSlug('Sourdough Bread', undefined), 'sourdough-bread')
   assert.equal(getPageSlug(undefined, undefined), '')
+})
+
+test('getPagePath puts a slug at the site root, where the live pages are served', () => {
+  assert.equal(getPagePath('barbacoa'), '/barbacoa')
+  assert.equal(getPagePath('asu-analytics-portal'), '/asu-analytics-portal')
 })
