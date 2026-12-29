@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
 import {
+  cookbookPath,
+  getRecipePath,
   getPagePath,
   getPageSlug,
   getProjectPath,
@@ -117,6 +119,12 @@ test('getProjectPath nests a project under /portfolio, its permanent address', (
     getProjectPath('asu-analytics-portal'),
     '/portfolio/asu-analytics-portal'
   )
+})
+
+test('the cookbook index lives at /cookbook and getRecipePath gives the current recipe URL', () => {
+  assert.equal(cookbookPath, '/cookbook')
+  assert.equal(getRecipePath('barbacoa'), '/barbacoa')
+  assert.equal(getRecipePath('beef-roll'), '/beef-roll')
 })
 
 test('getPagePath puts a slug at the site root, where the live pages are served', () => {

@@ -1,6 +1,8 @@
 // Pure logic for the portfolio index and project pages: filtering, the URL
 // form of the filters, tag counts and project lookup.
 
+import { pickKnown, readQuery, tagCounts } from '../filters/url-filters.ts'
+
 export type PortfolioFilters = { q: string; types: string[]; tags: string[] }
 
 type Searchable = {
@@ -40,20 +42,7 @@ export function filterItems<T extends Searchable>(
   })
 }
 
-// Most used first, then alphabetical, so the filter control lists the useful tags on top.
-export function tagCounts(items: { tags: string[] }[]) {
-  const counts = new Map<string, number>()
-
-  for (const { tags } of items) {
-    for (const tag of tags) {
-      counts.set(tag, (counts.get(tag) ?? 0) + 1)
-    }
-  }
-
-  return [...counts]
-    .map(([tag, count]) => ({ tag, count }))
-    .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag))
-}
+export { tagCounts }
 
 // An unknown or unpublished slug is simply absent: the caller answers 404.
 export function findProject<T extends { slug: string }>(
@@ -68,26 +57,14 @@ type ParamsReader = {
   getAll(name: string): string[]
 }
 
-// Only values that exist in the data are kept (so a stale or hand-edited link
-// cannot select something that is not there), without repeats, up to a limit.
-function pickKnown(values: string[], known: string[]): string[] {
-  const allowed = new Set(known)
-
-  return [...new Set(values.filter((value) => allowed.has(value)))].slice(
-    0,
-    maxValues
-  )
-}
-
-// Never throws: URLSearchParams turns bad percent-encoding into U+FFFD instead.
 export function readFilters(
   params: ParamsReader,
   known: { types: string[]; tags: string[] }
 ): PortfolioFilters {
   return {
-    q: (params.get('q') ?? '').slice(0, maxQueryLength),
-    types: pickKnown(params.getAll('type'), known.types),
-    tags: pickKnown(params.getAll('tag'), known.tags)
+    q: readQuery(params, maxQueryLength),
+    types: pickKnown(params.getAll('type'), known.types, maxValues),
+    tags: pickKnown(params.getAll('tag'), known.tags, maxValues)
   }
 }
 

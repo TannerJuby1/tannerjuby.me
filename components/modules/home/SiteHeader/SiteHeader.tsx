@@ -15,12 +15,16 @@ import { useDisclosure } from '@mantine/hooks'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
-import { portfolioIndexPath, resumePath } from '../../../../lib/notion/slug'
+import {
+  cookbookPath,
+  portfolioIndexPath,
+  resumePath
+} from '../../../../lib/notion/slug'
 import { ThemeToggle } from '../../../shared/primitives/ThemeToggle'
 
 const links = [
   { label: 'Portfolio', href: portfolioIndexPath },
-  { label: 'Cookbook', href: '/cookbook' },
+  { label: 'Cookbook', href: cookbookPath },
   { label: 'Resume', href: resumePath }
 ]
 

@@ -25,6 +25,15 @@ export function getPagePath(slug: string): string {
   return `/${slug}`
 }
 
+// The cookbook index.
+export const cookbookPath = '/cookbook'
+
+// A recipe's current address: the site root, as the old site served it. Step 12
+// moves recipes under /cookbook; every link goes through this helper.
+export function getRecipePath(slug: string): string {
+  return getPagePath(slug)
+}
+
 // The resume page.
 export const resumePath = '/resume'
 

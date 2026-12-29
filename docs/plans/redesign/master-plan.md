@@ -55,7 +55,7 @@ Marks: ☐ not planned yet · 📝 step plan approved (ready to build) · ✅ do
 10. ✅ **Resume page**  (requirements: R12)
    - Change: resume layout from Resume Entries, Skill Groups, Site Settings; PDF link; phone only when set.
    - Verify: content matches the old resume page entry for entry.
-11. ☐ **Cookbook index with search and filters**  (requirements: R8, R3)
+11. ✅ **Cookbook index with search and filters**  (requirements: R8, R3)
     - Change: instant client-side search and multi-tag filter with URL state; presets (decision pending); empty state.
     - Verify: filter-logic tests; browser check including back/forward and a shared URL.
 12. ☐ **Recipe page: scaling and cook mode**  (requirements: R9, R10, R11, R13)
