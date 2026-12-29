@@ -33,8 +33,9 @@ This project uses [basic-sdlc](~/Documents/Development/AI/basic-sdlc), installed
 | Area | Where |
 | --- | --- |
 | Routes and layouts | `app/` (`layout.tsx`, legacy `[pageId]/`); new pages in `app/(site)/` (`page.tsx` is the home page, `layout.tsx` adds Mantine and `SiteShell`) |
-| New UI components | `components/templates/` (`SiteShell`, `SiteProviders`), `components/modules/home/` (header, footer, hero, featured sections), `components/shared/primitives/` (`SectionHeading`, `ThemeToggle`); pure logic for them in `lib/home/` |
-| Notion reads (new) | `lib/notion/` (client, queries, mappers, tagged cached getters in `data.ts`) |
+| New UI components | `components/templates/` (`SiteShell`, `SiteProviders`), `components/modules/home/` (header, footer, hero, featured sections), `components/modules/blocks/` (`BlockRenderer` and its block parts), `components/shared/primitives/` (`SectionHeading`, `ThemeToggle`); pure logic for them in `lib/home/` |
+| Notion reads (new) | `lib/notion/` (client, queries, mappers, tagged cached getters in `data.ts`; `blocks.ts` page bodies; `media.ts` and `media-response.ts` the stable image path) |
+| Images and files | `app/media/` serves Notion images by stable signed path (`/media/block/<id>/<sig>`, `/media/site/...`); pages never hold a signed Notion URL. `app/(site)/body-check/` is a dev-only check page (deleted in step 9) |
 | Recipe logic (new) | `lib/recipes/` (join, ingredient families, scaling) |
 | Legacy Notion rendering | `components/NotionPage.tsx`, `lib/notion.ts`, `lib/resolve-notion-page.ts` (to be removed) |
 | URL mapping | `lib/map-page-url.ts`, `lib/get-canonical-page-id.ts` |

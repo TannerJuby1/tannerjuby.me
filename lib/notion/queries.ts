@@ -125,6 +125,26 @@ export async function fetchSiteSettings(
   return mapSiteSettings(main)
 }
 
+// Just the images, for the media route: it needs a fresh signed URL, not the
+// whole row.
+export async function fetchSiteImages(
+  client: NotionReader,
+  dataSourceId: string
+): Promise<Pick<SiteSettings, 'avatar' | 'heroImages'>> {
+  const [main] = await readPages(client, dataSourceId, [
+    'Avatar',
+    'Hero Images'
+  ])
+
+  if (!main) {
+    throw new Error(`Site Settings data source ${dataSourceId} has no entries`)
+  }
+
+  const { avatar, heroImages } = mapSiteSettings(main)
+
+  return { avatar, heroImages }
+}
+
 export async function fetchIngredients(
   client: NotionReader,
   dataSourceId: string

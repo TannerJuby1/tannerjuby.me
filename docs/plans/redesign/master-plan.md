@@ -46,7 +46,7 @@ Marks: ☐ not planned yet · 📝 step plan approved (ready to build) · ✅ do
 7. ✅ **Shell and home page**  (requirements: R1, R2, R14, R16)
    - Change: nav, footer and theme toggle built from Mantine components; remove the theme-check page; home reading Site Settings (hero slideshow, avatar, featured items); avatar and hero through `next/image`.
    - Verify: browser check desktop/mobile, light/dark, keyboard, no console errors; legacy pages unchanged; editing the headline in Notion changes the page after revalidation; hero with 1 and with 3 images.
-8. ☐ **Block renderer and image pipeline**  (requirements: R5, R14)
+8. ✅ **Block renderer and image pipeline**  (requirements: R5, R14)
    - Change: render every block type in use (text, headings, bulleted and numbered lists, bookmark, image, file, divider, rich-text links); Notion images via `next/image`; unknown blocks logged and shown safely.
    - Verify: tests on block fixtures; render every migrated page body; images show with no stale URLs after an hour.
 9. ☐ **Portfolio index and project pages**  (requirements: R7, R3)

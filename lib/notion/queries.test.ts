@@ -5,6 +5,7 @@ import {
   fetchRecipeLines,
   fetchRecipes,
   fetchResumeEntries,
+  fetchSiteImages,
   fetchSiteSettings,
   fetchSkillGroups
 } from './queries.ts'
@@ -125,6 +126,35 @@ test('site settings come from the first entry; an empty data source is an error'
   await assert.rejects(
     () => fetchSiteSettings(empty.client, 'ds'),
     /no entries/
+  )
+})
+
+test('site images ask Notion for the avatar and hero images only', async () => {
+  const file = (name: string) => ({
+    name,
+    type: 'file',
+    file: {
+      url: `https://files.example/${name}`,
+      expiry_time: '2026-12-29T10:00:00.000Z'
+    }
+  })
+  const { client, queries } = fakeClient(
+    ['Name', 'Headline', 'Avatar', 'Hero Images'],
+    [
+      recipePage('s', 'Site', '2026-01-01T00:00:00.000Z', {
+        Avatar: { type: 'files', files: [file('me.jpg')] },
+        'Hero Images': { type: 'files', files: [file('a.jpg'), file('b.jpg')] }
+      })
+    ]
+  )
+
+  const images = await fetchSiteImages(client, 'ds')
+
+  assert.deepEqual(queries[0]?.filter_properties, ['Avatar', 'Hero Images'])
+  assert.equal(images.avatar?.url, 'https://files.example/me.jpg')
+  assert.deepEqual(
+    images.heroImages.map((image) => image.url),
+    ['https://files.example/a.jpg', 'https://files.example/b.jpg']
   )
 })
 

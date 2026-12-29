@@ -3,7 +3,9 @@ import 'server-only'
 import { unstable_cache } from 'next/cache'
 
 import { notionDataSources } from '../config'
+import { fetchPageBody, mapBlocks } from './blocks.ts'
 import { createNotionClient } from './client.ts'
+import { mediaPath } from './media.ts'
 import {
   fetchIngredients,
   fetchPortfolioItems,
@@ -26,7 +28,7 @@ export const notionTags = {
 
 // The token is the only secret. It is read lazily so a missing value fails at
 // the first Notion read with a clear message instead of when this file loads.
-function getClient() {
+export function getClient() {
   const token = process.env.NOTION_TOKEN
 
   if (!token) {
@@ -54,12 +56,34 @@ export const getPortfolioItems = unstable_cache(
   { tags: [notionTags.all, notionTags.portfolio], revalidate: hour }
 )
 
-// Image URLs inside site settings are signed and expire about an hour after
-// Notion issues them, so this entry refreshes sooner than the others.
+// A page body, mapped. Images carry a stable `/media/...` path, never a signed
+// URL, so this entry can live as long as the page does. Tagged like the parent
+// list, so one revalidation refreshes both.
+async function readBody(pageId: string) {
+  const client = getClient()
+
+  return mapBlocks(await fetchPageBody(client, pageId), (blockId) =>
+    mediaPath(blockId)
+  )
+}
+
+export const getRecipeBody = unstable_cache(readBody, ['notion-recipe-body'], {
+  tags: [notionTags.all, notionTags.recipes],
+  revalidate: hour
+})
+
+export const getPortfolioBody = unstable_cache(
+  readBody,
+  ['notion-portfolio-body'],
+  { tags: [notionTags.all, notionTags.portfolio], revalidate: hour }
+)
+
+// Image URLs inside this entry are signed and expire, so nothing renders them:
+// pages use the stable `/media/site/...` paths instead (see media.ts).
 export const getSiteSettings = unstable_cache(
   () => fetchSiteSettings(getClient(), notionDataSources.siteSettings),
   ['notion-site-settings'],
-  { tags: [notionTags.all, notionTags.site], revalidate: hour / 2 }
+  { tags: [notionTags.all, notionTags.site], revalidate: hour }
 )
 
 // Ingredients and the lines that use them change together with recipes, so a

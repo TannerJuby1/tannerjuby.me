@@ -1,0 +1,8 @@
+// The width and height props on the img only reserve a ratio until it loads;
+// `height: auto` then follows the real one.
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--mantine-radius-md);
+}

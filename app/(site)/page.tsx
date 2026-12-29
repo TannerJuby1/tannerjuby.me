@@ -10,9 +10,10 @@ import {
   getSiteSettings
 } from '@/lib/notion/data'
 
-// Same window as getSiteSettings (half an hour), so the signed image URLs in it
-// are replaced before they expire. Must be a literal for Next to read it.
-export const revalidate = 1800
+// One hour, like the cached Notion reads. The page holds only stable
+// `/media/site/...` image paths, never signed Notion URLs, so it can live this
+// long. Must be a literal for Next to read it.
+export const revalidate = 3600
 // Use the maximum duration allowed by the Vercel Hobby plan.
 export const maxDuration = 60
 
@@ -34,13 +35,13 @@ export default async function HomePage() {
         currently={settings.currently}
         avatar={
           settings.avatar && {
-            src: settings.avatar.url,
+            src: '/media/site/avatar',
             alt: `Portrait of ${author}`
           }
         }
         // decorative photos: the headline already says what the page is about
-        images={settings.heroImages.map((image) => ({
-          src: image.url,
+        images={settings.heroImages.map((_image, index) => ({
+          src: `/media/site/hero/${index}`,
           alt: ''
         }))}
       />
