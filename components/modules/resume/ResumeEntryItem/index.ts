@@ -1,0 +1,1 @@
+export { ResumeEntryItem } from './ResumeEntryItem'

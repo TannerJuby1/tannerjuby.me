@@ -78,6 +78,12 @@ export const getPortfolioBody = unstable_cache(
   { tags: [notionTags.all, notionTags.portfolio], revalidate: hour }
 )
 
+export const getResumeEntryBody = unstable_cache(
+  readBody,
+  ['notion-resume-body'],
+  { tags: [notionTags.all, notionTags.resume], revalidate: hour }
+)
+
 // Image URLs inside this entry are signed and expire, so nothing renders them:
 // pages use the stable `/media/site/...` paths instead (see media.ts).
 export const getSiteSettings = unstable_cache(

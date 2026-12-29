@@ -25,6 +25,9 @@ export function getPagePath(slug: string): string {
   return `/${slug}`
 }
 
+// The resume page.
+export const resumePath = '/resume'
+
 // The portfolio index, and the parent of every project path.
 export const portfolioIndexPath = '/portfolio'
 

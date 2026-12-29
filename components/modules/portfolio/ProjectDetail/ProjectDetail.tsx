@@ -2,7 +2,7 @@ import { Badge, Button, Group, Stack, Text, Title } from '@mantine/core'
 import type { ReactNode } from 'react'
 
 import { portfolioIndexPath } from '../../../../lib/notion/slug'
-import { safeProjectUrl } from '../../../../lib/portfolio/portfolio'
+import { safeHttpsUrl } from '../../../../lib/safe-url'
 import { LinkAnchor } from '../../../shared/primitives/LinkAnchor'
 
 export type ProjectDetailItem = {
@@ -21,7 +21,7 @@ type ProjectDetailProps = {
 }
 
 export function ProjectDetail({ item, children }: ProjectDetailProps) {
-  const projectUrl = safeProjectUrl(item.projectUrl)
+  const projectUrl = safeHttpsUrl(item.projectUrl)
 
   return (
     <Stack gap='lg'>

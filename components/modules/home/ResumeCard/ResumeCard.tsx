@@ -8,6 +8,7 @@ import {
   Title
 } from '@mantine/core'
 
+import { resumePath } from '../../../../lib/notion/slug'
 import { LinkButton } from '../../../shared/primitives/LinkButton'
 import { SectionHeading } from '../../../shared/primitives/SectionHeading'
 
@@ -32,7 +33,7 @@ export function ResumeCard({ title, summary, openToWork }: ResumeCardProps) {
             </Title>
           )}
           {summary && <Text c='dimmed'>{summary}</Text>}
-          <LinkButton href='/resume'>View resume →</LinkButton>
+          <LinkButton href={resumePath}>View resume →</LinkButton>
         </Stack>
       </Card>
     </Container>

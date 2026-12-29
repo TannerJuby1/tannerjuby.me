@@ -52,7 +52,7 @@ Marks: ☐ not planned yet · 📝 step plan approved (ready to build) · ✅ do
 9. ✅ **Portfolio index and project pages**  (requirements: R7, R3)
    - Change: index with search and type/tag filters; project pages from page bodies; "Open project" button.
    - Verify: browser check; `Published` off hides a page; all 12 slugs resolve.
-10. ☐ **Resume page**  (requirements: R12)
+10. ✅ **Resume page**  (requirements: R12)
    - Change: resume layout from Resume Entries, Skill Groups, Site Settings; PDF link; phone only when set.
    - Verify: content matches the old resume page entry for entry.
 11. ☐ **Cookbook index with search and filters**  (requirements: R8, R3)

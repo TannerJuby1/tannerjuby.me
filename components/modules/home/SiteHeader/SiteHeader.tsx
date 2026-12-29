@@ -15,13 +15,13 @@ import { useDisclosure } from '@mantine/hooks'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
-import { portfolioIndexPath } from '../../../../lib/notion/slug'
+import { portfolioIndexPath, resumePath } from '../../../../lib/notion/slug'
 import { ThemeToggle } from '../../../shared/primitives/ThemeToggle'
 
 const links = [
   { label: 'Portfolio', href: portfolioIndexPath },
   { label: 'Cookbook', href: '/cookbook' },
-  { label: 'Resume', href: '/resume' }
+  { label: 'Resume', href: resumePath }
 ]
 
 export function SiteHeader() {

@@ -5,7 +5,6 @@ import {
   filterItems,
   findProject,
   readFilters,
-  safeProjectUrl,
   tagCounts,
   writeFilters,
   type PortfolioFilters
@@ -213,23 +212,4 @@ test('writeFilters writes only what is set, and round-trips through readFilters'
 
 test('writeFilters leaves out a blank search', () => {
   assert.equal(writeFilters({ ...none, q: '   ' }), '')
-})
-
-test('safeProjectUrl allows only https links', () => {
-  assert.equal(
-    safeProjectUrl('https://example.com/app'),
-    'https://example.com/app'
-  )
-  assert.equal(safeProjectUrl('http://example.com'), undefined)
-  assert.equal(safeProjectUrl('javascript:alert(1)'), undefined)
-  assert.equal(safeProjectUrl('data:text/html,<p>x</p>'), undefined)
-  assert.equal(safeProjectUrl('not a url'), undefined)
-  assert.equal(safeProjectUrl(''), undefined)
-  assert.equal(safeProjectUrl(undefined), undefined)
-})
-
-test('safeProjectUrl rejects links that carry credentials', () => {
-  assert.equal(safeProjectUrl('https://user:pass@example.com/app'), undefined)
-  assert.equal(safeProjectUrl('https://user@example.com'), undefined)
-  assert.equal(safeProjectUrl('https://:pass@example.com'), undefined)
 })

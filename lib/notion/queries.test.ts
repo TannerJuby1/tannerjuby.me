@@ -195,3 +195,23 @@ test('resume entries and skill groups come back in Order', async () => {
     [1, 2]
   )
 })
+
+test('resume entries ask only for columns the table has, and read when optional ones are missing', async () => {
+  const { client, queries } = fakeClient(
+    ['Role', 'Company', 'Order'],
+    [
+      recipePage('a', 'a', '2026-01-01T00:00:00.000Z', {
+        Order: { type: 'number', number: 1 }
+      })
+    ]
+  )
+
+  const entries = await fetchResumeEntries(client, 'ds')
+
+  assert.deepEqual(queries[0]?.filter_properties, ['Role', 'Company', 'Order'])
+  assert.equal(entries.length, 1)
+  assert.equal(entries[0]?.kind, 'Work')
+  assert.equal(entries[0]?.roleNote, '')
+  assert.equal(entries[0]?.linkToPortfolio, false)
+  assert.equal(entries[0]?.start, undefined)
+})
