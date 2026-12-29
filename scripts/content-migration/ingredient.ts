@@ -376,6 +376,19 @@ const overrides = new Map<string, Array<Omit<ParsedIngredient, 'raw'>>>([
     ]
   ],
   [
+    '4 cups (960 grams) beef broth or prepared beef bouillon',
+    [
+      {
+        item: 'beef broth',
+        quantity: 4,
+        unit: 'cup',
+        grams: 960,
+        scales: true,
+        note: 'or beef bouillon made with water'
+      }
+    ]
+  ],
+  [
     '3/4 lb (340 grams) spicy Italian chicken or pork sausage, ground',
     [
       {

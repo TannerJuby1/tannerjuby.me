@@ -143,7 +143,7 @@ const synonymsEntries = {
   'chicken stock': 'chicken broth',
   'vegetable stock': 'vegetable broth',
   'chicken broth made with better than bouillon': 'chicken broth',
-  'beef bouillon': 'beef bouillon',
+  'beef bouillon': 'beef broth',
   stock: 'stock',
   'green chile': 'green chile',
   'chile pepper': 'chile pepper',

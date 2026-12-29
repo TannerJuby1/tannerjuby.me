@@ -341,3 +341,16 @@ test('hand-written overrides replace lines no rule can untangle', () => {
   )
   assert.equal(expandIngredientLine(line)[0]!.raw, line)
 })
+
+test('"broth or bouillon" is one broth line: bouillon with water is implied', () => {
+  const lines = expandIngredientLine(
+    '4 cups (960 grams) beef broth or prepared beef bouillon'
+  )
+
+  assert.equal(lines.length, 1)
+  assert.deepEqual(
+    [lines[0]!.item, lines[0]!.quantity, lines[0]!.unit, lines[0]!.grams],
+    ['beef broth', 4, 'cup', 960]
+  )
+  assert.match(lines[0]!.note ?? '', /bouillon made with water/)
+})
