@@ -10,6 +10,8 @@ export interface ParsedIngredient {
   unit?: string
   grams?: number
   gramsMax?: number
+  // For lines that scale by weight: the original measure ("3/4 cup plus 1 tbsp").
+  measure?: string
   note?: string
   scales: boolean
   // An option offered instead of the previous line (written as "... OR ...").
@@ -183,6 +185,7 @@ export function parseIngredient(rawLine: string): ParsedIngredient {
   let unit: string | undefined
   let rest = text
   let compound = false
+  let measureText: string | undefined
 
   const q = quantityStart.exec(rest)
   if (q) {
@@ -231,7 +234,7 @@ export function parseIngredient(rawLine: string): ParsedIngredient {
       }
       if (grams !== undefined) {
         compound = true
-        notes.push(measure.replaceAll(/\s+/g, ' ').trim())
+        measureText = measure.replaceAll(/\s+/g, ' ').trim()
         quantity = undefined
         quantityMax = undefined
         unit = undefined
@@ -290,6 +293,7 @@ export function parseIngredient(rawLine: string): ParsedIngredient {
     unit,
     grams,
     gramsMax,
+    measure: measureText,
     note: notes.length ? notes.join('; ') : undefined,
     scales,
     review: reviews.length ? reviews.join('; ') : undefined
@@ -490,17 +494,16 @@ function splitAlternatives(line: ParsedIngredient): ParsedIngredient[] {
     left = `${left} ${rt.at(-1)}`
   }
 
-  return [
-    { ...line, item: left },
-    // The second option has its own weight, which the line does not state.
-    {
-      ...line,
-      item: right,
-      grams: undefined,
-      gramsMax: undefined,
-      alternative: true
-    }
-  ]
+  // With a measured quantity the second option has its own weight, which the
+  // line does not state. A line that scales by weight has no other amount, so
+  // its alternative keeps the same grams to stay scalable.
+  const second: ParsedIngredient = { ...line, item: right, alternative: true }
+  if (!line.measure) {
+    second.grams = undefined
+    second.gramsMax = undefined
+  }
+
+  return [{ ...line, item: left }, second]
 }
 
 function splitCompounds(line: ParsedIngredient): ParsedIngredient[] {

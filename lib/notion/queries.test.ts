@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-import { fetchRecipes, fetchSiteSettings } from './queries.ts'
+import {
+  fetchRecipeLines,
+  fetchRecipes,
+  fetchResumeEntries,
+  fetchSiteSettings,
+  fetchSkillGroups
+} from './queries.ts'
 
 // Stand-in for the Notion API (the only thing mocked here). It records what
 // the code asks for and serves pages in two batches to exercise pagination.
@@ -119,5 +125,43 @@ test('site settings come from the first entry; an empty data source is an error'
   await assert.rejects(
     () => fetchSiteSettings(empty.client, 'ds'),
     /no entries/
+  )
+})
+
+test('recipe lines request only the columns the table has, so a missing Variant cannot break the site', async () => {
+  const { client, queries } = fakeClient(
+    ['Name', 'Recipe', 'Ingredient', 'Quantity', 'Scales'],
+    []
+  )
+
+  await fetchRecipeLines(client, 'ds')
+
+  assert.deepEqual(queries[0]?.filter_properties, [
+    'Name',
+    'Recipe',
+    'Ingredient',
+    'Quantity',
+    'Scales'
+  ])
+})
+
+test('resume entries and skill groups come back in Order', async () => {
+  const entry = (id: string, order: number) =>
+    recipePage(id, id, '2026-01-01T00:00:00.000Z', {
+      Order: { type: 'number', number: order }
+    })
+  const entries = fakeClient(
+    ['Name', 'Order'],
+    [entry('third', 3), entry('first', 1), entry('second', 2)]
+  )
+  const skills = fakeClient(['Name', 'Order'], [entry('b', 2), entry('a', 1)])
+
+  assert.deepEqual(
+    (await fetchResumeEntries(entries.client, 'ds')).map((e) => e.order),
+    [1, 2, 3]
+  )
+  assert.deepEqual(
+    (await fetchSkillGroups(skills.client, 'ds')).map((g) => g.order),
+    [1, 2]
   )
 })

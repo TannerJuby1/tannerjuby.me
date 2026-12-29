@@ -118,17 +118,17 @@ test('to-taste and as-needed lines do not scale', () => {
   })
 })
 
-test('"plus" lines with grams scale by weight and keep the measure as a note', () => {
+test('"plus" lines with grams scale by weight and keep the measure for 1x', () => {
   assert.deepEqual(pick('About 3/4 cup plus 1 tbsp (100 grams) flour'), {
     item: 'flour',
     grams: 100,
-    note: '3/4 cup plus 1 tbsp',
+    measure: '3/4 cup plus 1 tbsp',
     scales: true
   })
   assert.deepEqual(pick('1 tbsp plus 1 tsp (25 grams) honey'), {
     item: 'honey',
     grams: 25,
-    note: '1 tbsp plus 1 tsp',
+    measure: '1 tbsp plus 1 tsp',
     scales: true
   })
 })
@@ -353,4 +353,19 @@ test('"broth or bouillon" is one broth line: bouillon with water is implied', ()
     ['beef broth', 4, 'cup', 960]
   )
   assert.match(lines[0]!.note ?? '', /bouillon made with water/)
+})
+
+test('an alternative to a weight-scaled line keeps the grams so it can still scale', () => {
+  const [first, second] = expandIngredientLine(
+    '6 tbsp plus 2 tsp (100 grams) coffee or espresso'
+  )
+
+  assert.deepEqual(
+    [first!.item, first!.grams, first!.measure],
+    ['coffee', 100, '6 tbsp plus 2 tsp']
+  )
+  assert.deepEqual(
+    [second!.item, second!.grams, second!.measure, second!.alternative],
+    ['espresso', 100, '6 tbsp plus 2 tsp', true]
+  )
 })

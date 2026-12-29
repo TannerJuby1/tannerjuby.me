@@ -44,7 +44,6 @@ const modifiers = new Set([
   'lukewarm',
   'warm',
   'cold',
-  'ice',
   'very',
   'ripe',
   'packed',
@@ -303,6 +302,7 @@ const variantEntries = {
   'yellow onion': ['onion', 'yellow'],
   'red onion': ['onion', 'red'],
   'light corn syrup': ['corn syrup', 'light'],
+  'ice water': ['water', 'ice'],
   'instant yeast': ['yeast', 'instant'],
   'active dry yeast': ['yeast', 'active dry']
 } satisfies Record<string, [base: string, variant: string]>

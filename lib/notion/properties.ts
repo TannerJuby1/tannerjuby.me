@@ -1,10 +1,14 @@
 import type { PageObjectResponse } from '@notionhq/client'
 
 import type {
+  Ingredient,
   NotionImage,
   PortfolioItem,
   Recipe,
-  SiteSettings
+  RecipeLine,
+  ResumeEntry,
+  SiteSettings,
+  SkillGroup
 } from './types.ts'
 import { getPageSlug } from './slug.ts'
 
@@ -57,6 +61,30 @@ export function files(property: Property): NotionImage[] {
 
 // A page counts as published unless the database has a `Published` checkbox
 // and it is unchecked. Databases without the property keep every page visible.
+export function select(property: Property): string | undefined {
+  return property?.type === 'select'
+    ? (property.select?.name ?? undefined)
+    : undefined
+}
+
+export function number(property: Property): number | undefined {
+  return property?.type === 'number'
+    ? (property.number ?? undefined)
+    : undefined
+}
+
+export function relationIds(property: Property): string[] {
+  return property?.type === 'relation'
+    ? property.relation.map((item) => item.id)
+    : []
+}
+
+export function phone(property: Property): string | undefined {
+  return property?.type === 'phone_number'
+    ? (property.phone_number ?? undefined)
+    : undefined
+}
+
 export function date(property: Property): string | undefined {
   return property?.type === 'date'
     ? (property.date?.start ?? undefined)
@@ -90,6 +118,10 @@ export function mapRecipe(page: PageObjectResponse): Recipe {
     slug: getPageSlug(title, text(page.properties.Slug)),
     overview: text(page.properties.Overview),
     tags: tags(page.properties.Tags),
+    servings: number(page.properties.Servings),
+    yield: text(page.properties.Yield),
+    totalMinutes: number(page.properties['Total time (min)']),
+    sourceUrl: url(page.properties['Source URL']),
     coverUrl: pageCoverUrl(page),
     icon: pageIcon(page),
     featured: checkbox(page.properties.Featured) ?? false,
@@ -130,7 +162,80 @@ export function mapSiteSettings(page: PageObjectResponse): SiteSettings {
     github: url(properties.GitHub),
     linkedin: url(properties.LinkedIn),
     openToWork: checkbox(properties['Open to work']) ?? false,
+    title: text(properties.Title),
+    summary: text(properties.Summary),
+    phone: phone(properties.Phone),
+    resumePdf: url(properties['Resume PDF']),
     avatar: files(properties.Avatar)[0],
     heroImages: files(properties['Hero Images'])
+  }
+}
+
+export function mapIngredient(page: PageObjectResponse): Ingredient {
+  const { properties } = page
+
+  return {
+    id: page.id,
+    name: text(properties.Name),
+    category: select(properties.Category) ?? 'Other',
+    aliases: text(properties.Aliases)
+      .split(';')
+      .map((alias) => alias.trim())
+      .filter(Boolean),
+    parentId: relationIds(properties['Type of'])[0]
+  }
+}
+
+export function mapRecipeLine(page: PageObjectResponse): RecipeLine {
+  const { properties } = page
+
+  return {
+    id: page.id,
+    recipeId: relationIds(properties.Recipe)[0] ?? '',
+    ingredientId: relationIds(properties.Ingredient)[0] ?? '',
+    group: text(properties.Group),
+    order: number(properties.Order) ?? Number.MAX_SAFE_INTEGER,
+    quantity: number(properties.Quantity),
+    quantityMax: number(properties['Quantity max']),
+    unit: select(properties.Unit),
+    grams: number(properties.Grams),
+    gramsMax: number(properties['Grams max']),
+    measure: text(properties.Measure) || undefined,
+    variant: text(properties.Variant),
+    note: text(properties.Note),
+    scales: checkbox(properties.Scales) ?? false,
+    alternative: checkbox(properties.Alternative) ?? false,
+    raw: text(properties.Raw)
+  }
+}
+
+export function mapResumeEntry(page: PageObjectResponse): ResumeEntry {
+  const { properties } = page
+
+  return {
+    id: page.id,
+    kind: select(properties.Kind) === 'Education' ? 'Education' : 'Work',
+    role: text(properties.Role),
+    company: text(properties.Company),
+    location: text(properties.Location),
+    start: date(properties.Start),
+    end: date(properties.End),
+    roleNote: text(properties['Role note']),
+    linkToPortfolio: checkbox(properties['Link to portfolio']) ?? false,
+    order: number(properties.Order) ?? Number.MAX_SAFE_INTEGER
+  }
+}
+
+export function mapSkillGroup(page: PageObjectResponse): SkillGroup {
+  const { properties } = page
+
+  return {
+    id: page.id,
+    group: text(properties.Group),
+    items: text(properties.Items)
+      .split(';')
+      .map((item) => item.trim())
+      .filter(Boolean),
+    order: number(properties.Order) ?? Number.MAX_SAFE_INTEGER
   }
 }

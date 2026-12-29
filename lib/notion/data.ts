@@ -5,9 +5,13 @@ import { unstable_cache } from 'next/cache'
 import { notionDataSources } from '../config'
 import { createNotionClient } from './client.ts'
 import {
+  fetchIngredients,
   fetchPortfolioItems,
+  fetchRecipeLines,
   fetchRecipes,
-  fetchSiteSettings
+  fetchResumeEntries,
+  fetchSiteSettings,
+  fetchSkillGroups
 } from './queries.ts'
 
 // Tags for on-demand revalidation (see docs/plans/site-redesign.md, step 8).
@@ -16,6 +20,7 @@ export const notionTags = {
   all: 'notion',
   recipes: 'notion-recipes',
   portfolio: 'notion-portfolio',
+  resume: 'notion-resume',
   site: 'notion-site'
 } as const
 
@@ -55,4 +60,30 @@ export const getSiteSettings = unstable_cache(
   () => fetchSiteSettings(getClient(), notionDataSources.siteSettings),
   ['notion-site-settings'],
   { tags: [notionTags.all, notionTags.site], revalidate: hour / 2 }
+)
+
+// Ingredients and the lines that use them change together with recipes, so a
+// recipe edit refreshes all three.
+export const getIngredients = unstable_cache(
+  () => fetchIngredients(getClient(), notionDataSources.ingredients),
+  ['notion-ingredients'],
+  { tags: [notionTags.all, notionTags.recipes], revalidate: hour }
+)
+
+export const getRecipeLines = unstable_cache(
+  () => fetchRecipeLines(getClient(), notionDataSources.recipeIngredients),
+  ['notion-recipe-lines'],
+  { tags: [notionTags.all, notionTags.recipes], revalidate: hour }
+)
+
+export const getResumeEntries = unstable_cache(
+  () => fetchResumeEntries(getClient(), notionDataSources.resumeEntries),
+  ['notion-resume-entries'],
+  { tags: [notionTags.all, notionTags.resume], revalidate: hour }
+)
+
+export const getSkillGroups = unstable_cache(
+  () => fetchSkillGroups(getClient(), notionDataSources.skillGroups),
+  ['notion-skill-groups'],
+  { tags: [notionTags.all, notionTags.resume], revalidate: hour }
 )

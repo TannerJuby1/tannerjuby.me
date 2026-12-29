@@ -6,9 +6,13 @@ import type { PageObjectResponse } from '@notionhq/client'
 import {
   files,
   isPublished,
+  mapIngredient,
   mapPortfolioItem,
   mapRecipe,
+  mapRecipeLine,
+  mapResumeEntry,
   mapSiteSettings,
+  mapSkillGroup,
   text
 } from './properties.ts'
 
@@ -56,6 +60,10 @@ test('recipe maps title, overview, tags, emoji icon and cover', () => {
     slug: 'sourdough-bread',
     overview: 'Crusty',
     tags: ['Sourdough', 'Baking'],
+    servings: undefined,
+    yield: '',
+    totalMinutes: undefined,
+    sourceUrl: undefined,
     coverUrl: 'https://example.com/c.jpg',
     icon: '🍞',
     featured: false,
@@ -201,4 +209,178 @@ test('Featured is a checkbox on recipes and portfolio items, off by default', ()
   assert.equal(mapPortfolioItem(page(on)).featured, true)
   assert.equal(mapRecipe(page(off)).featured, false)
   assert.equal(mapPortfolioItem(page(off)).featured, false)
+})
+
+test('ingredient: aliases are split, category defaults, parent is the first relation', () => {
+  const ingredient = mapIngredient(
+    page({
+      Name: { type: 'title', title: rich('Green onion') },
+      Category: { type: 'select', select: { name: 'Produce' } },
+      Aliases: {
+        type: 'rich_text',
+        rich_text: rich('scallion; spring onion ;')
+      },
+      'Type of': { type: 'relation', relation: [{ id: 'parent-1' }] }
+    })
+  )
+  const bare = mapIngredient(
+    page({ Name: { type: 'title', title: rich('Water') } })
+  )
+
+  assert.deepEqual(ingredient, {
+    id: 'page-1',
+    name: 'Green onion',
+    category: 'Produce',
+    aliases: ['scallion', 'spring onion'],
+    parentId: 'parent-1'
+  })
+  assert.equal(bare.category, 'Other')
+  assert.deepEqual(bare.aliases, [])
+  assert.equal(bare.parentId, undefined)
+})
+
+test('recipe line: relations, numbers, measure, variant and flags', () => {
+  const result = mapRecipeLine(
+    page({
+      Recipe: { type: 'relation', relation: [{ id: 'recipe-1' }] },
+      Ingredient: { type: 'relation', relation: [{ id: 'ing-1' }] },
+      Order: { type: 'number', number: 4 },
+      Quantity: { type: 'number', number: 1.5 },
+      'Quantity max': { type: 'number', number: null },
+      Unit: { type: 'select', select: { name: 'tbsp' } },
+      Grams: { type: 'number', number: 13 },
+      Variant: { type: 'rich_text', rich_text: rich('coarse') },
+      Measure: { type: 'rich_text', rich_text: rich('') },
+      Scales: { type: 'checkbox', checkbox: true },
+      Raw: {
+        type: 'rich_text',
+        rich_text: rich('1 1/2 tbsp (13 grams) poppy seeds')
+      }
+    })
+  )
+
+  assert.equal(result.recipeId, 'recipe-1')
+  assert.equal(result.ingredientId, 'ing-1')
+  assert.deepEqual(
+    [
+      result.order,
+      result.quantity,
+      result.quantityMax,
+      result.unit,
+      result.grams
+    ],
+    [4, 1.5, undefined, 'tbsp', 13]
+  )
+  assert.equal(result.variant, 'coarse')
+  assert.equal(result.measure, undefined)
+  assert.deepEqual([result.scales, result.alternative], [true, false])
+})
+
+test('recipe line: a missing relation reads as empty so the join can skip it', () => {
+  const result = mapRecipeLine(page({}))
+
+  assert.equal(result.recipeId, '')
+  assert.equal(result.ingredientId, '')
+  assert.equal(result.scales, false)
+})
+
+test('recipe gains servings, yield, total time and source', () => {
+  const recipe = mapRecipe(
+    page({
+      Name: { type: 'title', title: rich('Muffins') },
+      Servings: { type: 'number', number: 12 },
+      Yield: { type: 'rich_text', rich_text: rich('12 muffins') },
+      'Total time (min)': { type: 'number', number: 45 },
+      'Source URL': { type: 'url', url: 'https://example.com/r' }
+    })
+  )
+
+  assert.deepEqual(
+    [recipe.servings, recipe.yield, recipe.totalMinutes, recipe.sourceUrl],
+    [12, '12 muffins', 45, 'https://example.com/r']
+  )
+})
+
+test('resume entry and skill group', () => {
+  const entry = mapResumeEntry(
+    page({
+      Role: { type: 'title', title: rich('Senior Software Engineer') },
+      Kind: { type: 'select', select: { name: 'Work' } },
+      Company: { type: 'rich_text', rich_text: rich('DEPT') },
+      Start: {
+        type: 'date',
+        date: { start: '2018-03-01', end: null, time_zone: null }
+      },
+      End: { type: 'date', date: null },
+      'Link to portfolio': { type: 'checkbox', checkbox: true },
+      Order: { type: 'number', number: 2 }
+    })
+  )
+  const skills = mapSkillGroup(
+    page({
+      Group: { type: 'title', title: rich('Backend') },
+      Items: {
+        type: 'rich_text',
+        rich_text: rich(
+          'Ruby on Rails; PostgreSQL ; API Design (REST, OpenAPI)'
+        )
+      },
+      Order: { type: 'number', number: 3 }
+    })
+  )
+
+  assert.deepEqual(
+    [
+      entry.role,
+      entry.kind,
+      entry.company,
+      entry.start,
+      entry.end,
+      entry.linkToPortfolio,
+      entry.order
+    ],
+    [
+      'Senior Software Engineer',
+      'Work',
+      'DEPT',
+      '2018-03-01',
+      undefined,
+      true,
+      2
+    ]
+  )
+  assert.deepEqual(skills.items, [
+    'Ruby on Rails',
+    'PostgreSQL',
+    'API Design (REST, OpenAPI)'
+  ])
+  assert.equal(skills.order, 3)
+})
+
+test('site settings: resume header fields', () => {
+  const settings = mapSiteSettings(
+    page({
+      Title: {
+        type: 'rich_text',
+        rich_text: rich('Senior Software Engineer · Denver, CO')
+      },
+      Summary: { type: 'rich_text', rich_text: rich('Twelve years.') },
+      Phone: { type: 'phone_number', phone_number: '(307) 680-4269' },
+      'Resume PDF': { type: 'url', url: 'https://drive.example/file' }
+    })
+  )
+  const empty = mapSiteSettings(
+    page({ Phone: { type: 'phone_number', phone_number: null } })
+  )
+
+  assert.deepEqual(
+    [settings.title, settings.summary, settings.phone, settings.resumePdf],
+    [
+      'Senior Software Engineer · Denver, CO',
+      'Twelve years.',
+      '(307) 680-4269',
+      'https://drive.example/file'
+    ]
+  )
+  assert.equal(empty.phone, undefined)
 })

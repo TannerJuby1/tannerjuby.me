@@ -35,6 +35,10 @@ export interface SiteConfig {
   cookbookDataSourceId?: string
   portfolioDataSourceId?: string
   siteSettingsDataSourceId?: string
+  ingredientsDataSourceId?: string
+  recipeIngredientsDataSourceId?: string
+  resumeEntriesDataSourceId?: string
+  skillGroupsDataSourceId?: string
 
   navigationStyle?: types.NavigationStyle
   navigationLinks?: Array<NavigationLink>

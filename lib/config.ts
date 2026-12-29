@@ -100,7 +100,13 @@ export const includeNotionIdInUrls: boolean = getSiteConfig(
 export const notionDataSources = {
   cookbook: getRequiredSiteConfig<string>('cookbookDataSourceId'),
   portfolio: getRequiredSiteConfig<string>('portfolioDataSourceId'),
-  siteSettings: getRequiredSiteConfig<string>('siteSettingsDataSourceId')
+  siteSettings: getRequiredSiteConfig<string>('siteSettingsDataSourceId'),
+  ingredients: getRequiredSiteConfig<string>('ingredientsDataSourceId'),
+  recipeIngredients: getRequiredSiteConfig<string>(
+    'recipeIngredientsDataSourceId'
+  ),
+  resumeEntries: getRequiredSiteConfig<string>('resumeEntriesDataSourceId'),
+  skillGroups: getRequiredSiteConfig<string>('skillGroupsDataSourceId')
 }
 
 export const navigationStyle: NavigationStyle = getSiteConfig(

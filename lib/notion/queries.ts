@@ -5,10 +5,22 @@ import {
   isFullPage
 } from '@notionhq/client'
 
-import type { PortfolioItem, Recipe, SiteSettings } from './types.ts'
+import type {
+  Ingredient,
+  PortfolioItem,
+  Recipe,
+  RecipeLine,
+  ResumeEntry,
+  SiteSettings,
+  SkillGroup
+} from './types.ts'
 import {
   isPublished,
+  mapIngredient,
   mapPortfolioItem,
+  mapRecipeLine,
+  mapResumeEntry,
+  mapSkillGroup,
   mapRecipe,
   mapSiteSettings
 } from './properties.ts'
@@ -49,6 +61,10 @@ export async function fetchRecipes(
     'Name',
     'Overview',
     'Tags',
+    'Servings',
+    'Yield',
+    'Total time (min)',
+    'Source URL',
     'Slug',
     'Published',
     'Featured',
@@ -93,6 +109,10 @@ export async function fetchSiteSettings(
     'GitHub',
     'LinkedIn',
     'Open to work',
+    'Title',
+    'Summary',
+    'Phone',
+    'Resume PDF',
     'Avatar',
     'Hero Images'
   ])
@@ -103,4 +123,77 @@ export async function fetchSiteSettings(
   }
 
   return mapSiteSettings(main)
+}
+
+export async function fetchIngredients(
+  client: NotionReader,
+  dataSourceId: string
+): Promise<Ingredient[]> {
+  const pages = await readPages(client, dataSourceId, [
+    'Name',
+    'Category',
+    'Aliases',
+    'Type of'
+  ])
+
+  return pages.map(mapIngredient).sort((a, b) => a.name.localeCompare(b.name))
+}
+
+export async function fetchRecipeLines(
+  client: NotionReader,
+  dataSourceId: string
+): Promise<RecipeLine[]> {
+  const pages = await readPages(client, dataSourceId, [
+    'Name',
+    'Recipe',
+    'Ingredient',
+    'Group',
+    'Order',
+    'Quantity',
+    'Quantity max',
+    'Unit',
+    'Grams',
+    'Grams max',
+    'Measure',
+    'Variant',
+    'Note',
+    'Scales',
+    'Alternative',
+    'Raw'
+  ])
+
+  return pages.map(mapRecipeLine)
+}
+
+export async function fetchResumeEntries(
+  client: NotionReader,
+  dataSourceId: string
+): Promise<ResumeEntry[]> {
+  const pages = await readPages(client, dataSourceId, [
+    'Role',
+    'Kind',
+    'Company',
+    'Location',
+    'Start',
+    'End',
+    'Role note',
+    'Link to portfolio',
+    'Order',
+    'Published'
+  ])
+
+  return pages.map(mapResumeEntry).sort((a, b) => a.order - b.order)
+}
+
+export async function fetchSkillGroups(
+  client: NotionReader,
+  dataSourceId: string
+): Promise<SkillGroup[]> {
+  const pages = await readPages(client, dataSourceId, [
+    'Group',
+    'Items',
+    'Order'
+  ])
+
+  return pages.map(mapSkillGroup).sort((a, b) => a.order - b.order)
 }
