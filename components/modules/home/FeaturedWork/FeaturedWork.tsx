@@ -8,7 +8,7 @@ import {
   Title
 } from '@mantine/core'
 
-import { getPagePath } from '../../../../lib/notion/slug'
+import { getProjectPath, portfolioIndexPath } from '../../../../lib/notion/slug'
 import { LinkAnchor } from '../../../shared/primitives/LinkAnchor'
 import { LinkCard } from '../../../shared/primitives/LinkCard'
 import { SectionHeading } from '../../../shared/primitives/SectionHeading'
@@ -30,13 +30,13 @@ export function FeaturedWork({ items }: { items: FeaturedWorkItem[] }) {
     <Container size='lg' py='xl' component='section'>
       <Group justify='space-between' align='flex-end' mb='lg'>
         <SectionHeading>Selected work</SectionHeading>
-        <LinkAnchor href='/portfolio' fw={600}>
+        <LinkAnchor href={portfolioIndexPath} fw={600}>
           All work →
         </LinkAnchor>
       </Group>
       <SimpleGrid cols={{ base: 1, sm: 2, md: 3 }}>
         {items.map((item) => (
-          <LinkCard key={item.id} href={getPagePath(item.slug)}>
+          <LinkCard key={item.id} href={getProjectPath(item.slug)}>
             <Stack gap='xs'>
               <Title order={3} fz='xl'>
                 {item.title}

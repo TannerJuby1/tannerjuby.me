@@ -2,7 +2,13 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
 
-import { getPagePath, getPageSlug, normalizeTitle } from './slug.ts'
+import {
+  getPagePath,
+  getPageSlug,
+  getProjectPath,
+  portfolioIndexPath,
+  normalizeTitle
+} from './slug.ts'
 
 const read = (path: string) =>
   readFileSync(new URL(path, import.meta.url), 'utf8')
@@ -74,6 +80,43 @@ test('an explicit Slug property wins over the title; blank falls back', () => {
   assert.equal(getPageSlug('Sourdough Bread', ''), 'sourdough-bread')
   assert.equal(getPageSlug('Sourdough Bread', undefined), 'sourdough-bread')
   assert.equal(getPageSlug(undefined, undefined), '')
+})
+
+test('every portfolio title maps to one of the 12 known /portfolio/<slug> paths, with no collisions', () => {
+  // Written by hand from the live site's project pages, not from the code under test.
+  const expected = [
+    '/portfolio/asu-analytics-portal',
+    '/portfolio/atomic-components',
+    '/portfolio/burnout',
+    '/portfolio/contextual-chat-system',
+    '/portfolio/developers-mentoring-other-developers',
+    '/portfolio/dynamic-pipelines',
+    '/portfolio/ios-and-android-apps',
+    '/portfolio/opportunities-and-needs',
+    '/portfolio/problem-statements',
+    '/portfolio/raising-canes-marketing-website',
+    '/portfolio/the-parable-of-the-oranges',
+    '/portfolio/token-event'
+  ]
+  const actual = titles.portfolio.map((title) =>
+    getProjectPath(getPageSlug(title))
+  )
+
+  assert.equal(new Set(actual).size, actual.length)
+  assert.deepEqual([...actual].sort(), expected)
+})
+
+test('the portfolio index lives at /portfolio, and project paths sit under it', () => {
+  assert.equal(portfolioIndexPath, '/portfolio')
+  assert.ok(getProjectPath('barbacoa').startsWith(`${portfolioIndexPath}/`))
+})
+
+test('getProjectPath nests a project under /portfolio, its permanent address', () => {
+  assert.equal(getProjectPath('barbacoa'), '/portfolio/barbacoa')
+  assert.equal(
+    getProjectPath('asu-analytics-portal'),
+    '/portfolio/asu-analytics-portal'
+  )
 })
 
 test('getPagePath puts a slug at the site root, where the live pages are served', () => {

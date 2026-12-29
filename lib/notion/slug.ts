@@ -20,7 +20,16 @@ export function getPageSlug(
   return explicit || normalizeTitle(title)
 }
 
-// Recipes and portfolio items are served at the site root, as the old site did.
+// Recipes are served at the site root, as the old site did, until cutover.
 export function getPagePath(slug: string): string {
   return `/${slug}`
+}
+
+// The portfolio index, and the parent of every project path.
+export const portfolioIndexPath = '/portfolio'
+
+// Project pages live under /portfolio. This is their permanent address; at
+// cutover the old root URL redirects here (see step 14 in the master plan).
+export function getProjectPath(slug: string): string {
+  return `${portfolioIndexPath}/${slug}`
 }

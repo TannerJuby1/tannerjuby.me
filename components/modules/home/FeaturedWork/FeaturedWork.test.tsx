@@ -29,10 +29,10 @@ describe('FeaturedWork', () => {
     ).toBeVisible()
     expect(
       screen.getByRole('link', { name: /ASU Analytics Portal/ })
-    ).toHaveAttribute('href', '/asu-analytics-portal')
+    ).toHaveAttribute('href', '/portfolio/asu-analytics-portal')
     expect(
       screen.getByRole('link', { name: /Atomic Components/ })
-    ).toHaveAttribute('href', '/atomic-components')
+    ).toHaveAttribute('href', '/portfolio/atomic-components')
     expect(screen.getByRole('link', { name: /All work/ })).toHaveAttribute(
       'href',
       '/portfolio'

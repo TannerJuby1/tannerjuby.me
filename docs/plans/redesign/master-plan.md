@@ -49,7 +49,7 @@ Marks: ☐ not planned yet · 📝 step plan approved (ready to build) · ✅ do
 8. ✅ **Block renderer and image pipeline**  (requirements: R5, R14)
    - Change: render every block type in use (text, headings, bulleted and numbered lists, bookmark, image, file, divider, rich-text links); Notion images via `next/image`; unknown blocks logged and shown safely.
    - Verify: tests on block fixtures; render every migrated page body; images show with no stale URLs after an hour.
-9. ☐ **Portfolio index and project pages**  (requirements: R7, R3)
+9. ✅ **Portfolio index and project pages**  (requirements: R7, R3)
    - Change: index with search and type/tag filters; project pages from page bodies; "Open project" button.
    - Verify: browser check; `Published` off hides a page; all 12 slugs resolve.
 10. ☐ **Resume page**  (requirements: R12)
@@ -69,7 +69,7 @@ Marks: ☐ not planned yet · 📝 step plan approved (ready to build) · ✅ do
 
 ### Phase D: cutover and contract
 14. ☐ **Re-sync, parity audit, cutover**  (requirements: R4, R15, R16)
-    - Change: re-sync edits made to old pages since the first migration (delete and recreate lines per recipe); sitemap, feed, OG and metadata from the databases; deploy; remove react-notion-x and the unofficial client and legacy routes.
+    - Change: re-sync edits made to old pages since the first migration (delete and recreate lines per recipe); sitemap, feed, OG and metadata from the databases; deploy; remove react-notion-x and the unofficial client and legacy routes; root slug URLs answer with a permanent redirect to their nested URLs (`/portfolio/<slug>`).
     - Verify: all 63 baseline paths resolve against the preview and production; `pnpm build` is faster than the 7.7 min baseline; no `notion-client` import remains.
 15. ☐ **Contract and clean-up**  (requirements: R15)  [mechanical]
     - Change: owner retires the old public Notion tree (after confirming production); drop `Legacy ID` columns; delete `scripts/content-migration/`, baseline screenshots and unused files; update readme, `.env.example` and `AGENTS.md`.
