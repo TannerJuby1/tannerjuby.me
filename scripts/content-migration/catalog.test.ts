@@ -27,11 +27,11 @@ test('spellings of one ingredient merge, with preparation words set aside', () =
   )
 })
 
-test('what you buy stays separate: butter, salt, flour, sugar', () => {
+test('different products stay separate: butter, flour, sugars', () => {
   assert.notEqual(name('unsalted butter'), name('salted butter'))
-  assert.notEqual(name('kosher salt'), name('sea salt'))
   assert.notEqual(name('bread flour'), name('all-purpose flour'))
-  assert.notEqual(name('dark brown sugar'), name('light brown sugar'))
+  assert.notEqual(name('brown sugar'), name('powdered sugar'))
+  assert.notEqual(name('brown sugar'), name('sugar'))
 })
 
 test('table salt is just salt', () => {
@@ -66,7 +66,7 @@ test('categories follow what you would shop for', () => {
 test('the catalog adds parents, links variants and capitalises names', () => {
   const catalog = buildCatalog([
     'unsalted butter',
-    'kosher salt',
+    'whole-wheat flour',
     'greek yogurt'
   ])
   const byName = Object.fromEntries(catalog.map((entry) => [entry.name, entry]))
@@ -75,14 +75,15 @@ test('the catalog adds parents, links variants and capitalises names', () => {
     Object.keys(byName).sort((a, b) => a.localeCompare(b)),
     [
       'Butter',
+      'Flour',
       'Greek yogurt',
-      'Kosher salt',
-      'Salt',
       'Unsalted butter',
+      'Whole-wheat flour',
       'Yogurt'
     ]
   )
   assert.equal(byName['Unsalted butter']!.parent, 'Butter')
+  assert.equal(byName['Whole-wheat flour']!.parent, 'Flour')
   assert.equal(byName['Butter']!.parent, undefined)
   assert.equal(displayName('worcestershire sauce'), 'Worcestershire sauce')
 })

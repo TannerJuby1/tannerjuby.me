@@ -34,7 +34,7 @@ const canonicalNames = new Set<string>()
 const linked = recipes.map((recipe) => ({
   ...recipe,
   ingredients: recipe.ingredients.map((line) => {
-    const { name, dropped } = canonicalize(line.item, line.unit)
+    const { name, variant, dropped } = canonicalize(line.item, line.unit)
     canonicalNames.add(name)
     const notes = [line.note, ...dropped].filter((part): part is string =>
       Boolean(part)
@@ -42,12 +42,33 @@ const linked = recipes.map((recipe) => ({
     return {
       ...line,
       ingredient: displayName(name),
+      variant,
       unit:
         line.unit ?? (/garlic clove/i.test(line.item) ? 'clove' : undefined),
       note: [...new Set(notes)].join('; ') || undefined
     }
   })
 }))
+// "instant or active dry yeast" folds into one Yeast line: when an alternative
+// resolves to the same ingredient as the line before it, join the two variants.
+for (const recipe of linked) {
+  const merged: typeof recipe.ingredients = []
+  for (const line of recipe.ingredients) {
+    const previous = merged.at(-1)
+    if (
+      line.alternative &&
+      previous &&
+      previous.ingredient === line.ingredient &&
+      previous.variant &&
+      line.variant
+    ) {
+      previous.variant = `${previous.variant} or ${line.variant}`
+      continue
+    }
+    merged.push(line)
+  }
+  recipe.ingredients = merged
+}
 const catalog = buildCatalog(canonicalNames)
 
 writeFileSync(`${dir}/plan-recipes.json`, JSON.stringify(linked))

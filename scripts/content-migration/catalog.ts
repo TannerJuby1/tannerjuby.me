@@ -16,6 +16,8 @@ export type Category = (typeof categories)[number]
 
 export interface Canonical {
   name: string
+  // Which kind of the base ingredient, reading before its name ("coarse" salt).
+  variant?: string
   // Preparation or state words removed from the name (go into the line note).
   dropped: string[]
 }
@@ -147,10 +149,7 @@ const synonymsEntries = {
   stock: 'stock',
   'green chile': 'green chile',
   'chile pepper': 'chile pepper',
-  'table salt': 'salt',
-  'coarse salt': 'coarse salt',
   'flaky salt': 'flaky sea salt',
-  'fine sea salt': 'sea salt',
   'yellow cream-style corn': 'cream-style corn',
   cornflake: 'cornflakes',
   'dark stout': 'stout',
@@ -237,16 +236,9 @@ const synonyms = new Map<string, string>(Object.entries(synonymsEntries))
 const parentsEntries = {
   'unsalted butter': 'butter',
   'salted butter': 'butter',
-  'kosher salt': 'salt',
-  'sea salt': 'salt',
   'coarse salt': 'salt',
-  'flaky sea salt': 'salt',
-  'granulated sugar': 'sugar',
   'brown sugar': 'sugar',
   'powdered sugar': 'sugar',
-  'coarse sugar': 'sugar',
-  'dark brown sugar': 'brown sugar',
-  'light brown sugar': 'brown sugar',
   'all-purpose flour': 'flour',
   'bread flour': 'flour',
   'whole-wheat flour': 'flour',
@@ -276,10 +268,6 @@ const parentsEntries = {
   'white vinegar': 'vinegar',
   'dark soy sauce': 'soy sauce',
   'light soy sauce': 'soy sauce',
-  'yellow onion': 'onion',
-  'red onion': 'onion',
-  'red bell pepper': 'bell pepper',
-  'green bell pepper': 'bell pepper',
   'chicken broth': 'broth',
   'beef broth': 'broth',
   'vegetable broth': 'broth',
@@ -295,6 +283,33 @@ const parentsEntries = {
 export const parents = new Map<string, string>(Object.entries(parentsEntries))
 
 // Order matters: the first match wins, so specific phrases come first.
+// Variants that only describe texture, grind, grade, colour or form are not
+// separate ingredients: the line keeps the kind ("coarse") and the catalog keeps
+// the base (Salt). Different products stay separate (unsalted vs salted butter,
+// powdered vs granulated sugar, bread vs all-purpose flour).
+const variantEntries = {
+  'kosher salt': ['salt', 'kosher'],
+  'sea salt': ['salt', 'sea'],
+  'fine sea salt': ['salt', 'fine sea'],
+  'flaky sea salt': ['salt', 'flaky sea'],
+  'coarse salt': ['salt', 'coarse'],
+  'table salt': ['salt', 'table'],
+  'granulated sugar': ['sugar', 'granulated'],
+  'coarse sugar': ['sugar', 'coarse'],
+  'dark brown sugar': ['brown sugar', 'dark'],
+  'light brown sugar': ['brown sugar', 'light'],
+  'red bell pepper': ['bell pepper', 'red'],
+  'green bell pepper': ['bell pepper', 'green'],
+  'yellow onion': ['onion', 'yellow'],
+  'red onion': ['onion', 'red'],
+  'light corn syrup': ['corn syrup', 'light'],
+  'instant yeast': ['yeast', 'instant'],
+  'active dry yeast': ['yeast', 'active dry']
+} satisfies Record<string, [base: string, variant: string]>
+const variants = new Map<string, [string, string]>(
+  Object.entries(variantEntries)
+)
+
 const categoryRules: Array<[RegExp, Category]> = [
   [
     /\b(broth|stock|bouillon|soup|noodles|tortellini|peanut butter|cream-style corn|lentil|beans?|baking powder|baking soda|cocoa powder|cornmeal|cornstarch|cornflakes)\b/,
@@ -364,10 +379,9 @@ export function canonicalize(item: string, unit?: string): Canonical {
   })
 
   const rawName = kept.join(' ')
-  return {
-    name: synonyms.get(rawName) ?? rawName,
-    dropped
-  }
+  const name = synonyms.get(rawName) ?? rawName
+  const folded = variants.get(name)
+  return { name: folded?.[0] ?? name, variant: folded?.[1], dropped }
 }
 
 const aliasesEntries = {
@@ -376,7 +390,7 @@ const aliasesEntries = {
   'pumpkin puree': ['canned pumpkin'],
   cilantro: ['coriander'],
   'powdered sugar': ['confectioners sugar', 'icing sugar'],
-  'granulated sugar': ['white sugar', 'cane sugar'],
+  sugar: ['white sugar', 'cane sugar', 'granulated sugar'],
   'baking soda': ['bicarbonate of soda'],
   'heavy cream': ['heavy whipping cream', 'whipping cream'],
   'all-purpose flour': ['plain flour', 'ap flour'],
