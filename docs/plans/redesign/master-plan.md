@@ -9,10 +9,12 @@ skip: []
 # MasterPlan: redesign
 Status: in progress
 
+> Renumbered 2026-12-30: old step 15 (cutover) was split into steps 15, 16 and 17, so the clean-up is now step 18. Step plans, logs and commit messages written before this date use the old numbers.
+>
 > Renumbered 2026-12-29: step 13 (visual polish) was inserted, so the content pipeline is now step 14, the cutover step 15 and the clean-up step 16. Step plans, logs and commit messages written before this date use the old numbers (13, 14, 15).
 
 ## Summary
-Redesign tannerjuby.me with the approved Topo Dark look on a private, structured Notion CMS read through the official API, with webhook-fresh pages, cookbook search and filters, ingredient scaling and a cook mode. This is epic-sized (16 steps). It is kept as one plan because `/sdlc-plan-epic` does not exist; the phases below are where it would split into stories.
+Redesign tannerjuby.me with the approved Topo Dark look on a private, structured Notion CMS read through the official API, with webhook-fresh pages, cookbook search and filters, ingredient scaling and a cook mode. This is epic-sized (18 steps). It is kept as one plan because `/sdlc-plan-epic` does not exist; the phases below are where it would split into stories.
 
 ## Goals and non-negotiables
 - Notion stays the CMS; a new row in Recipes or Portfolio Items is a new page; no per-visit Notion calls; official API only.
@@ -75,10 +77,16 @@ Marks: ☐ not planned yet · 📝 step plan approved (ready to build) · ✅ do
     - Verify: signature tests; on a preview, add a test recipe in Notion and see it within about a minute with no redeploy; confirm Free-plan webhook delivery.
 
 ### Phase D: cutover and contract
-15. ☐ **Re-sync, parity audit, cutover**  (requirements: R4, R15, R16)
-    - Change: re-sync edits made to old pages since the first migration (delete and recreate lines per recipe); sitemap, feed, OG and metadata from the databases; deploy; remove react-notion-x and the unofficial client and legacy routes; root slug URLs answer with a permanent redirect to their nested URLs (`/portfolio/<slug>`, and for recipes `/cookbook/<slug>`). Production delivery: a separate Notion webhook subscription for `https://tannerjuby.me/api/revalidate/notion` (a verified subscription's URL cannot be edited) with its own Production-only `NOTION_WEBHOOK_SECRET` (handshake first, secret unset; the preview's token is scoped to Preview only), `REVALIDATE_SECRET` and `NOTION_TOKEN` set for Production, the GitHub Actions `NOTION_TOKEN` secret in place and the first pull-request CI run checked, the preview subscription deleted afterwards, and Vercel Authentication on previews decided.
-    - Verify: all 63 baseline paths resolve against the preview and production; `pnpm build` is faster than the 7.7 min baseline; no `notion-client` import remains; on production the manual route answers 401/200 as designed, and a test recipe added in Notion appears within about a minute (then deleted); the first production build is checked for a Notion 429, with static generation throttled if it hits one.
-16. ☐ **Contract and clean-up**  (requirements: R15)  [mechanical]
+15. ✅ **Re-sync and parity script**  (requirements: R4)
+    - Change: re-sync edits made to the old pages since the first migration (delete and recreate lines per recipe, through the owner's Notion connector; no write token goes into the repo); a parity script in `scripts/` that requests every path in `docs/baseline/paths.txt` plus the four unlisted live paths against a base URL and reports status, redirect target and content length.
+    - Verify: data audit through the site's read path (46 recipes, 12 projects, relations, slugs); parity script unit tests; the script run against the current preview shows what answers today (the baseline for steps 16 and 17).
+16. ☐ **Replace the legacy features**  (requirements: R4, R16)
+    - Change: sitemap built from the databases (home, index pages, `/subscribe`, every `/cookbook/<slug>` and `/portfolio/<slug>`); robots without legacy routes; canonical URL and Open Graph and Twitter metadata, with a social image built from the databases, on every page; new 404, error and loading pages without legacy code; root slug URLs answer with a permanent redirect to their nested URLs (`/portfolio/<slug>`, and for recipes `/cookbook/<slug>`), and `/tanner-juby` redirects home, replacing the legacy `app/[pageId]` route.
+    - Verify: all 63 baseline paths resolve against the preview (200 or a permanent redirect to a 200) with the parity script; sitemap lists every published page and no unpublished one; a shared link shows a social image; a missing page shows the new 404; no console errors.
+17. ☐ **Cutover and legacy removal**  (requirements: R4, R15, R16)
+    - Change: remove react-notion-x, the unofficial client and every legacy file, style and dependency (including the `site.config.ts` fields and `lib/config.ts` imports that only served them); deploy to `tannerjuby.me` with the owner's approval. Production delivery: a separate Notion webhook subscription for `https://tannerjuby.me/api/revalidate/notion` (a verified subscription's URL cannot be edited) with its own Production-only `NOTION_WEBHOOK_SECRET` (handshake first, secret unset; the preview's token is scoped to Preview only), `REVALIDATE_SECRET` and `NOTION_TOKEN` set for Production, the GitHub Actions `NOTION_TOKEN` secret in place and the first pull-request CI run checked, the preview subscription deleted afterwards, and Vercel Authentication on previews decided.
+    - Verify: all 63 baseline paths resolve against production; `pnpm build` is faster than the 7.7 min baseline; no `notion-client` import remains; on production the manual route answers 401/200 as designed, and a test recipe added in Notion appears within about a minute (then deleted); the first production build is checked for a Notion 429, with static generation throttled if it hits one.
+18. ☐ **Contract and clean-up**  (requirements: R15)  [mechanical]
     - Change: owner retires the old public Notion tree (after confirming production); drop `Legacy ID` columns; delete `scripts/content-migration/`, baseline screenshots and unused files; update readme, `.env.example` and `AGENTS.md`.
     - Verify: site still serves every path; `pnpm test` and `pnpm build` pass; no references to removed code.
 
@@ -90,4 +98,4 @@ Marks: ☐ not planned yet · 📝 step plan approved (ready to build) · ✅ do
 
 
 Approved: 2026-12-29
-Amended 2026-12-30 at the developer's request: step 15 gains the production webhook and secrets work (it was only in `discovery/caching-and-delivery.md`).
+Amended 2026-12-30 at the developer's request: step 15 was split in three (15 re-sync, 16 legacy features, 17 cutover); step 17 carries the production webhook and secrets work, which was only in `discovery/caching-and-delivery.md`.

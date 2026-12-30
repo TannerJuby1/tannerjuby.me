@@ -33,7 +33,7 @@ Webhook plus tags. A signed route verifies the Notion webhook and calls `revalid
 ## Open questions
 - Free-plan webhook delivery: **verified 2026-12-30** on the `redesign/v2` preview. A new published recipe row appeared in the cookbook in about a minute with no redeploy. The manual route and the 1 hour fallback remain the safety net for a missed event.
 - Notion signs the subscription handshake with the verification token itself, so the route accepts a signed or unsigned handshake while `NOTION_WEBHOOK_SECRET` is unset (found when the first real handshake returned 503).
-- A subscription's URL cannot be changed after verification; use the stable branch alias on previews, and add a second subscription for `tannerjuby.me` at cutover (step 15).
+- A subscription's URL cannot be changed after verification; use the stable branch alias on previews, and add a second subscription for `tannerjuby.me` at cutover (step 17).
 - How to serve Notion-hosted images without keeping signed URLs (tentatively: through `next/image`, refreshed with the cache that holds them).
 - A page that was fetched more than an hour before a visit may carry an expired image URL; the image pipeline must tolerate it.
 

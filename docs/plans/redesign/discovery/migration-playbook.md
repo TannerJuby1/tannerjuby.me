@@ -26,7 +26,7 @@ Reader / transformer / writer, with the parsing in the repo (`scripts/content-mi
 - Pitfalls to avoid next time: wrap an interpolated regex alternation in a group; paginate with the SDK; scripted edits to files the formatter has already reflowed silently miss, so check the diff; never blanket-replace a page body that has children.
 
 ## Open questions
-- Build the re-sync before cutover (step 15).
+- Re-sync check run 2026-12-30 (step 15): `page_last_edited_at` of all 58 old pages (46 recipes, 12 projects; every row has a `Legacy ID`) compared with the date the new rows were created (2026-12-28 23:25Z to 23:27Z). The newest old-page edit was Mashed Cauliflower on 2026-12-26; none were edited after the migration, so nothing was re-synced. Re-run this check just before cutover (step 17): the old pages stay editable until the owner retires them. Resume entries and Site Settings were not part of this check.
 
 ## Links
 - steps/04; `scripts/content-migration/*`; pack `notion` (migrate-content-expand-then-contract, schema-tolerant-reads).
