@@ -1,0 +1,13 @@
+// The body, and beside it the table of contents when there is one (wide screens
+// only: the table of contents hides below md, so the grid does too).
+.article {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  &[data-toc] {
+    @media (min-width: 62em) {
+      grid-template-columns: minmax(0, 1fr) 260px;
+      column-gap: 64px;
+    }
+  }
+}

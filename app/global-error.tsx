@@ -1,8 +1,6 @@
 'use client'
 
-import * as React from 'react'
-
-import { ErrorPage } from '@/components/ErrorPage'
+import { useEffect } from 'react'
 
 export default function GlobalError({
   error,
@@ -11,14 +9,16 @@ export default function GlobalError({
   error: Error & { digest?: string }
   reset: () => void
 }) {
-  React.useEffect(() => {
+  useEffect(() => {
     console.error(error)
   }, [error])
 
   return (
     <html lang='en'>
-      <body>
-        <ErrorPage statusCode={500} onRetry={reset} />
+      <body style={{ padding: '4rem 1.5rem', fontFamily: 'sans-serif' }}>
+        <h1>Something went wrong</h1>
+        <p>The page could not be loaded.</p>
+        <button onClick={reset}>Try again</button>
       </body>
     </html>
   )

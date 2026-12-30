@@ -1,0 +1,62 @@
+[
+  {
+    "id": "berthoud-pass",
+    "name": "Berthoud Pass",
+    "lat": 39.8,
+    "lon": -105.78,
+    "min": 2226,
+    "max": 4049,
+    "interval": 50,
+    "levels": 33,
+    "bytes": 92972,
+    "ok": true
+  },
+  {
+    "id": "loveland",
+    "name": "Loveland Ski Area",
+    "lat": 39.68,
+    "lon": -105.9,
+    "min": 2405,
+    "max": 4241,
+    "interval": 50,
+    "levels": 29,
+    "bytes": 94925,
+    "ok": true
+  },
+  {
+    "id": "winter-park",
+    "name": "Winter Park",
+    "lat": 39.89,
+    "lon": -105.76,
+    "min": 2194,
+    "max": 3999,
+    "interval": 50,
+    "levels": 35,
+    "bytes": 82806,
+    "ok": true
+  },
+  {
+    "id": "park-range",
+    "name": "Park Range / Mount Zirkel",
+    "lat": 40.79,
+    "lon": -106.66,
+    "min": 2125,
+    "max": 3623,
+    "interval": 40,
+    "levels": 36,
+    "bytes": 57266,
+    "ok": true
+  },
+  {
+    "id": "snowy-range",
+    "name": "Snowy Range / Medicine Bow Peak",
+    "lat": 41.36,
+    "lon": -106.32,
+    "min": 2143,
+    "max": 3580,
+    "interval": 40,
+    "levels": 22,
+    "bytes": 39243,
+    "ok": true
+  }
+]

@@ -1,0 +1,23 @@
+// Positioned, clipping and 16:9: the photo (`fill` is absolutely placed) and
+// the fade stay inside it.
+.banner {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--mantine-radius-md);
+}
+
+// slightly transparent so the fixed topo layer shows faintly through
+.photo {
+  object-fit: cover;
+  opacity: var(--photo-opacity);
+}
+
+// The contour gradient: the page colour rising over the photo's lower edge.
+.fade {
+  position: absolute;
+  inset: auto 0 0;
+  height: 45%;
+  pointer-events: none;
+  background: linear-gradient(to top, var(--mantine-color-body), transparent);
+}

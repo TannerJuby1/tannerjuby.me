@@ -1,0 +1,38 @@
+# .sdlc/config.yaml  (committed; /sdlc-init writes it, --update never overwrites it)
+base_branch: main
+docs_dir: docs/plans         # each /sdlc-plan-story creates <docs_dir>/<slug>/
+rules_dir: rules             # where your own rules live (none yet: rules live in the shipped packs)
+rules_ignore: []             # rule files deliberately not wired
+commands:                    # what the verifier runs; empty = read AGENTS.md / ask
+  preamble: ""               # Node comes from .nvmrc; no shell setup needed
+  lint: "pnpm test:lint && pnpm test:format"
+  typecheck: "pnpm test:typecheck"
+  test_changed: "pnpm test:unit"   # unit suites are listed explicitly in package.json: add new suites there
+  test_all: "pnpm test"
+packs: [karpathy, ponytail, tdd, react, security, nextjs, notion, mantine]   # core is always on; tdd wins over ponytail's one-check on tests
+disable: []                  # policy names to switch off
+feature_docs: ask            # ask | always | never
+story_id: never              # no tracker for this personal project
+commit_prefix: "Step {n}"    # {n} = the step; "Step {epic_step}.{n}" inside an epic
+pr:
+  draft: true
+  labels: []
+  release_note: true
+  commit_log: append         # append | none
+correction_cap: 3
+
+models:                      # provider/model, as listed by `opencode models`. Apply with /sdlc-models
+  main: claude-agent/sonnet
+  default: claude-agent/sonnet
+  implementer: claude-agent/sonnet
+  implementer_light: claude-agent/haiku
+  recon: claude-agent/haiku
+  verifier: claude-agent/haiku
+  curator: openai/gpt-6-luna-fast          # light, different family from the implementer
+  plan_auditor: openai/gpt-6-luna-fast
+  spec_critic: openai/gpt-6-luna           # reviewers: a different family than the implementer
+  step_reviewer: openai/gpt-6-luna
+  policy_reviewer: openai/gpt-6-luna
+  # your own overrides: .sdlc/config.local.yaml (gitignored), `models:` only
+
+skip: []                     # recon spec_critic risk_profile step_recon curate step_review policy_review plan_audit integration_verify

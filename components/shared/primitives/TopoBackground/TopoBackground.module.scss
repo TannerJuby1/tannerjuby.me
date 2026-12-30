@@ -1,0 +1,88 @@
+// Lines in the theme's --topo-line colour, cut out by the terrain SVG used as a
+// mask. The page layer is fixed to the viewport, so it fills every page
+// whatever its height, at the terrain's natural scale, with no fade; the page
+// scrolls over it and its opaque cards cover it. It holds the lines, the pins
+// (a second SVG of the same size) and the place caption.
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+// The one mask both images use: cover the viewport, centred. The pins SVG has the
+// terrain SVG's viewBox, so identical mask rules put every pin on its spot.
+@mixin topo-mask {
+  background-color: var(--topo-line);
+  opacity: var(--topo-opacity);
+  -webkit-mask-image: var(--topo-image);
+  mask-image: var(--topo-image);
+  -webkit-mask-size: cover;
+  mask-size: cover;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.topo {
+  position: absolute;
+  inset: 0;
+  @include topo-mask;
+}
+
+.pins {
+  position: absolute;
+  inset: 0;
+  @include topo-mask;
+
+  // 9px labels on a phone would be unreadable, and little of the map shows there
+  @media (max-width: 47.99em) {
+    display: none;
+  }
+}
+
+// The place and its coordinates, quiet, in the lower-right corner. It wraps to a
+// narrow right-aligned block so that on a wide screen it fits the margin beside
+// the content (about 140px at 1440px) instead of hiding behind the cards.
+.caption {
+  position: absolute;
+  right: 24px;
+  bottom: 20px;
+  font-family: var(--mantine-font-family-monospace);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  max-width: 140px;
+  line-height: 1.5;
+  text-align: right;
+  color: var(--topo-line);
+  opacity: var(--topo-caption-opacity);
+
+  // it would crowd a phone
+  @media (max-width: 47.99em) {
+    display: none;
+  }
+}
+
+// A stronger layer at the top of the shell's `main`, the height of the hero.
+// It ends inside the hero photo, so no edge shows.
+.hero {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 30rem;
+  pointer-events: none;
+  background-color: var(--topo-line);
+  opacity: var(--topo-opacity);
+  -webkit-mask-image: var(--topo-image);
+  mask-image: var(--topo-image);
+  -webkit-mask-size: cover;
+  mask-size: cover;
+  -webkit-mask-position: center top;
+  mask-position: center top;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}

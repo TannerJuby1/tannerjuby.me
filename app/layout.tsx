@@ -1,15 +1,5 @@
-// used for rendering equations (optional)
-import 'katex/dist/katex.min.css'
-// used for code syntax highlighting (optional)
-import 'prismjs/themes/prism-coy.css'
-// core styles shared by all of react-notion-x (required)
-import 'react-notion-x/styles.css'
 // global styles shared across the entire site
 import '@/styles/global.css'
-// global style overrides for notion
-import '@/styles/notion.css'
-// global style overrides for prism theme (optional)
-import '@/styles/prism-theme.css'
 
 import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
@@ -17,6 +7,7 @@ import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 
 import * as config from '@/lib/config'
+import { siteImage } from '@/lib/metadata/metadata'
 
 import { Providers } from './providers'
 
@@ -53,13 +44,15 @@ export const metadata: Metadata = {
     type: 'website',
     siteName: config.name,
     title: config.name,
-    description: config.description
+    description: config.description,
+    images: [siteImage]
   },
   twitter: {
-    card: 'summary',
+    card: 'summary_large_image',
     creator: config.twitter ? `@${config.twitter}` : undefined,
     title: config.name,
-    description: config.description
+    description: config.description,
+    images: [siteImage]
   },
   other: {
     'mobile-web-app-capable': 'yes'

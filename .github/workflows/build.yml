@@ -1,6 +1,10 @@
 name: CI
 
-on: [push]
+# Pull requests plus main, so a PR branch is not tested twice (push and PR).
+on:
+  pull_request:
+  push:
+    branches: [main]
 
 jobs:
   test:
@@ -24,9 +28,9 @@ jobs:
       - run: pnpm install --frozen-lockfile --strict-peer-dependencies
       - run: pnpm test
 
-      # TODO Enable those lines below if you use a Redis cache, you'll also need to configure GitHub Repository Secrets
-      # env:
-      #   REDIS_HOST: ${{ secrets.REDIS_HOST }}
-      #   REDIS_PASSWORD: ${{ secrets.REDIS_PASSWORD }}
-      # - name: Build
-      #   run: pnpm build
+      # The build reads Notion, so it needs the read-only token as a repository
+      # secret (Settings > Secrets and variables > Actions > NOTION_TOKEN).
+      - name: Build
+        run: pnpm build
+        env:
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}

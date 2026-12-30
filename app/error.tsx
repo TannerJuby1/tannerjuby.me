@@ -1,8 +1,6 @@
 'use client'
 
-import * as React from 'react'
-
-import { ErrorPage } from '@/components/ErrorPage'
+import { useEffect } from 'react'
 
 export default function ErrorBoundary({
   error,
@@ -11,9 +9,15 @@ export default function ErrorBoundary({
   error: Error & { digest?: string }
   reset: () => void
 }) {
-  React.useEffect(() => {
+  useEffect(() => {
     console.error(error)
   }, [error])
 
-  return <ErrorPage statusCode={500} onRetry={reset} />
+  return (
+    <main style={{ padding: '4rem 1.5rem', fontFamily: 'sans-serif' }}>
+      <h1>Something went wrong</h1>
+      <p>The page could not be loaded.</p>
+      <button onClick={reset}>Try again</button>
+    </main>
+  )
 }

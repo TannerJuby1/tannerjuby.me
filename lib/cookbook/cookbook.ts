@@ -1,0 +1,142 @@
+// Pure logic for the cookbook index: the search text, filtering, the URL form of
+// the filters and tag counts.
+
+import { pickKnown, readQuery, tagCounts } from '../filters/url-filters.ts'
+
+export { tagCounts }
+
+export type CookbookFilters = { q: string; types: string[]; tags: string[] }
+
+type Searchable = { types: string[]; tags: string[]; searchText: string }
+
+// The Type options of the Recipes data source, in the order the chips show.
+// A type present in the data but missing here is shown after these, sorted.
+export const recipeTypes = [
+  'Breakfast',
+  'Lunch',
+  'Dinner',
+  'Side',
+  'Appetizer',
+  'Soup',
+  'Dessert',
+  'Bread',
+  'Snack',
+  'Drink'
+]
+
+export function orderedTypes(types: string[]): string[] {
+  const known = recipeTypes.filter((type) => types.includes(type))
+  const extra = types.filter((type) => !recipeTypes.includes(type)).toSorted()
+
+  return [...known, ...extra]
+}
+
+// The types in use, in chip order, each with how many recipes have it.
+export function typeCounts(items: { types: string[] }[]) {
+  const counts = new Map<string, number>()
+
+  for (const { types } of items) {
+    for (const type of types) {
+      counts.set(type, (counts.get(type) ?? 0) + 1)
+    }
+  }
+
+  return orderedTypes([...counts.keys()]).map((type) => ({
+    type,
+    count: counts.get(type)!
+  }))
+}
+
+// A visitor can put anything in the address bar, so the query is bounded.
+const maxQueryLength = 100
+const maxValues = 8
+
+// Lowercase with accents removed, so "jalapeno" finds "Jalapeño".
+function fold(text: string): string {
+  return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+}
+
+// Everything a visitor may search for in one recipe. `ingredientNames` are the
+// names and aliases of its ingredients, so "heavy cream" finds the recipe.
+export function buildSearchText(
+  recipe: {
+    title: string
+    overview: string
+    tags: string[]
+    types: string[]
+  },
+  ingredientNames: string[]
+): string {
+  return [
+    recipe.title,
+    recipe.overview,
+    ...recipe.types,
+    ...recipe.tags,
+    ...ingredientNames
+  ]
+    .filter(Boolean)
+    .join('\n')
+}
+
+// Every word of the query must appear somewhere; any selected type matches;
+// every selected tag must match.
+export function filterRecipes<T extends Searchable>(
+  items: T[],
+  { q, types, tags }: CookbookFilters
+): T[] {
+  const words = fold(q).split(/\s+/).filter(Boolean)
+
+  return items.filter((item) => {
+    if (types.length > 0 && !types.some((type) => item.types.includes(type))) {
+      return false
+    }
+    if (!tags.every((tag) => item.tags.includes(tag))) {
+      return false
+    }
+
+    const haystack = fold(item.searchText)
+
+    return words.every((word) => haystack.includes(word))
+  })
+}
+
+type ParamsReader = {
+  get(name: string): string | null
+  getAll(name: string): string[]
+}
+
+export function readFilters(
+  params: ParamsReader,
+  known: { types: string[]; tags: string[] }
+): CookbookFilters {
+  return {
+    q: readQuery(params, maxQueryLength),
+    types: pickKnown(params.getAll('type'), known.types, maxValues),
+    tags: pickKnown(params.getAll('tag'), known.tags, maxValues)
+  }
+}
+
+// The query string (without `?`) for a set of filters; empty when none is set.
+export function writeFilters({ q, types, tags }: CookbookFilters): string {
+  const params = new URLSearchParams()
+
+  if (q.trim()) params.set('q', q)
+  for (const type of types) params.append('type', type)
+  for (const tag of tags) params.append('tag', tag)
+
+  return params.toString()
+}
+
+export type CardChip = { label: string; kind: 'type' | 'tag' }
+
+// The chips a card shows: types first, then tags, `max` in all.
+export function cardChips(
+  types: string[],
+  tags: string[],
+  max: number
+): CardChip[] {
+  return [
+    ...types.map((label) => ({ label, kind: 'type' as const })),
+    ...tags.map((label) => ({ label, kind: 'tag' as const }))
+  ].slice(0, max)
+}

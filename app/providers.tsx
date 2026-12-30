@@ -6,7 +6,6 @@ import { ThemeProvider, useTheme } from 'next-themes'
 import type PostHog from 'posthog-js-lite'
 import * as React from 'react'
 
-import { bootstrap } from '@/lib/bootstrap-client'
 import { fathomConfig, fathomId, posthogConfig, posthogId } from '@/lib/config'
 
 const themeClassNames = { dark: 'dark-mode', light: 'light-mode' }
@@ -68,8 +67,6 @@ function Analytics() {
 
   React.useEffect(() => {
     let isDisposed = false
-
-    bootstrap()
 
     if (fathomId) {
       Fathom.load(fathomId, fathomConfig)

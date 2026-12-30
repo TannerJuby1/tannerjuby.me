@@ -1,0 +1,1 @@
+export { RecipeFact } from './RecipeFact'

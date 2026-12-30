@@ -1,0 +1,17 @@
+// The four tile colours are theme variables (lib/theme/tokens.ts), the same as
+// the card tiles.
+.tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--mantine-radius-lg);
+  background: var(--tile-bg);
+
+  @for $i from 0 through 3 {
+    &[data-tone='#{$i}'] {
+      --tile-bg: var(--cover-#{$i}-bg);
+    }
+  }
+}
