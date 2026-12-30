@@ -14,7 +14,6 @@ Decisions that needed real investigation, with the evidence and the options behi
 | [privacy-and-security.md](privacy-and-security.md) | Strip metadata, no child photos, private CMS, server-only token | active | spec R14 |
 | [sdlc-adoption.md](sdlc-adoption.md) | basic-sdlc replaces lite-sdd; new `nextjs` and `notion` packs; discovery skill | active | design 11 |
 | [component-library.md](component-library.md) | Mantine, style props then SCSS modules, one folder per component, Vitest for component tests | active | design 12; spec Testing decisions; steps 6, 7 |
-| [open-questions.md](open-questions.md) | Unverified items, parked features, small decisions | active | design Frontier |
 | [decision-log.md](decision-log.md) | The whole conversation as an ordered list of decisions | active | master-plan session log |
 
 Add a note with the `sdlc-discovery` skill; keep this table current.

@@ -41,7 +41,7 @@ Redesign the site (Topo Dark) on Next.js, driven by a private, structured Notion
 - Given the existing site, then robots, RSS, social images, analytics, 404, dark/light and accessible navigation (keyboard, focus, contrast) are present or better.
 
 ## Decisions
-See `design.md`. The reasoning and evidence are in `discovery/` (index: `discovery/README.md`): notion-api-and-cost (R5), caching-and-delivery (R5, R6), cms-architecture (R3, R4), content-model-ingredients (R9, R10, R13), migration-playbook, code-architecture, design-direction (R1, R2), privacy-and-security (R14), open-questions.
+See `design.md`. The reasoning and evidence are in `discovery/` (index: `discovery/README.md`): notion-api-and-cost (R5), caching-and-delivery (R5, R6), cms-architecture (R3, R4), content-model-ingredients (R9, R10, R13), migration-playbook, code-architecture, design-direction (R1, R2), privacy-and-security (R14).
 
 ## Latitude
 Component structure, CSS module layout, animation easing and exact spacing; file and function names; which block types the renderer handles first as long as every type in use renders; the order of steps inside a phase.
