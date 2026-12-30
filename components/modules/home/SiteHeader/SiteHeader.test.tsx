@@ -42,6 +42,28 @@ describe('SiteHeader', () => {
     )
   })
 
+  it('lists the sections in the order Resume, Portfolio, Cookbook', async () => {
+    render(<SiteHeader />)
+
+    const nav = screen.getByRole('navigation', { name: 'Main' })
+
+    expect(
+      within(nav)
+        .getAllByRole('link')
+        .map((link) => link.textContent)
+    ).toEqual(['Resume', 'Portfolio', 'Cookbook'])
+
+    await userEvent.click(screen.getByLabelText('Open menu'))
+
+    const dialog = await screen.findByRole('dialog')
+
+    expect(
+      within(dialog)
+        .getAllByRole('link')
+        .map((link) => link.textContent)
+    ).toEqual(['Resume', 'Portfolio', 'Cookbook'])
+  })
+
   it('marks the current section as the current page', () => {
     navigation.pathname = '/cookbook'
     render(<SiteHeader />)

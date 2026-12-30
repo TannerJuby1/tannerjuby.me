@@ -76,8 +76,8 @@ Marks: ☐ not planned yet · 📝 step plan approved (ready to build) · ✅ do
 
 ### Phase D: cutover and contract
 15. ☐ **Re-sync, parity audit, cutover**  (requirements: R4, R15, R16)
-    - Change: re-sync edits made to old pages since the first migration (delete and recreate lines per recipe); sitemap, feed, OG and metadata from the databases; deploy; remove react-notion-x and the unofficial client and legacy routes; root slug URLs answer with a permanent redirect to their nested URLs (`/portfolio/<slug>`, and for recipes `/cookbook/<slug>`).
-    - Verify: all 63 baseline paths resolve against the preview and production; `pnpm build` is faster than the 7.7 min baseline; no `notion-client` import remains.
+    - Change: re-sync edits made to old pages since the first migration (delete and recreate lines per recipe); sitemap, feed, OG and metadata from the databases; deploy; remove react-notion-x and the unofficial client and legacy routes; root slug URLs answer with a permanent redirect to their nested URLs (`/portfolio/<slug>`, and for recipes `/cookbook/<slug>`). Production delivery: a separate Notion webhook subscription for `https://tannerjuby.me/api/revalidate/notion` (a verified subscription's URL cannot be edited) with its own Production-only `NOTION_WEBHOOK_SECRET` (handshake first, secret unset; the preview's token is scoped to Preview only), `REVALIDATE_SECRET` and `NOTION_TOKEN` set for Production, the GitHub Actions `NOTION_TOKEN` secret in place and the first pull-request CI run checked, the preview subscription deleted afterwards, and Vercel Authentication on previews decided.
+    - Verify: all 63 baseline paths resolve against the preview and production; `pnpm build` is faster than the 7.7 min baseline; no `notion-client` import remains; on production the manual route answers 401/200 as designed, and a test recipe added in Notion appears within about a minute (then deleted); the first production build is checked for a Notion 429, with static generation throttled if it hits one.
 16. ☐ **Contract and clean-up**  (requirements: R15)  [mechanical]
     - Change: owner retires the old public Notion tree (after confirming production); drop `Legacy ID` columns; delete `scripts/content-migration/`, baseline screenshots and unused files; update readme, `.env.example` and `AGENTS.md`.
     - Verify: site still serves every path; `pnpm test` and `pnpm build` pass; no references to removed code.
@@ -90,3 +90,4 @@ Marks: ☐ not planned yet · 📝 step plan approved (ready to build) · ✅ do
 
 
 Approved: 2026-12-29
+Amended 2026-12-30 at the developer's request: step 15 gains the production webhook and secrets work (it was only in `discovery/caching-and-delivery.md`).

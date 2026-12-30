@@ -24,9 +24,9 @@ import { ThemeToggle } from '../../../shared/primitives/ThemeToggle'
 import classes from './SiteHeader.module.scss'
 
 const links = [
+  { label: 'Resume', href: resumePath },
   { label: 'Portfolio', href: portfolioIndexPath },
-  { label: 'Cookbook', href: cookbookPath },
-  { label: 'Resume', href: resumePath }
+  { label: 'Cookbook', href: cookbookPath }
 ]
 
 export function SiteHeader() {

@@ -8,7 +8,7 @@ Redesign the site (Topo Dark) on Next.js, driven by a private, structured Notion
 
 ## Requirements
 ### R1. Approved look
-- Given the approved Topo Dark design, when any page renders, then it uses the moss-green Topo Dark theme and a light option, starting in whichever the visitor's system prefers (a stored choice wins), nav Portfolio / Cookbook / Resume, and no photo-library section.
+- Given the approved Topo Dark design, when any page renders, then it uses the moss-green Topo Dark theme and a light option, starting in whichever the visitor's system prefers (a stored choice wins), nav Resume / Portfolio / Cookbook, and no photo-library section.
 ### R2. Home page from Notion
 - Given Site Settings (headline, subheadline, location, currently, avatar, hero images) and Featured checkboxes, when the owner edits them, then the home page shows them; one hero image is static, two or more loop as a slideshow that pauses on hover or focus and honors reduced motion.
 ### R3. Notion is the CMS
@@ -65,3 +65,4 @@ Hosting personal projects on subdomains (a separate plan), "find a recipe from w
 
 
 Approved: 2026-12-29
+Amended 2026-12-30 at the developer's request: R1 nav order is now Resume / Portfolio / Cookbook.
