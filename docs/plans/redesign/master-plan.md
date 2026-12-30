@@ -70,7 +70,7 @@ Marks: ☐ not planned yet · 📝 step plan approved (ready to build) · ✅ do
     - Verify: contrast ratios measured; browser check in light and dark on mobile and desktop; no new console errors; every cover served through the stable image path with no EXIF; the feed validates and renders in a browser.
 
 ### Phase C: delivery
-14. ☐ **Content pipeline**  (requirements: R5, R6)
+14. ✅ **Content pipeline**  (requirements: R5, R6)
     - Change: signed webhook route, tag revalidation with `expire: 0`, manual secret route, 1 h fallback; CI runs `pnpm test` and `pnpm build` on pull requests.
     - Verify: signature tests; on a preview, add a test recipe in Notion and see it within about a minute with no redeploy; confirm Free-plan webhook delivery.
 

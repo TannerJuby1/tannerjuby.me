@@ -16,7 +16,13 @@ How do edits in Notion reach visitors quickly without calling Notion on every vi
 - **Full static export:** cheapest, but needs a deploy for every edit.
 
 ## Decision
-Webhook plus tags. A signed route verifies the Notion webhook and calls `revalidateTag('notion-recipes' | 'notion-portfolio' | 'notion-resume' | 'notion-site', { expire: 0 })` so the next visit is already fresh. A 1 hour `revalidate` is the fallback (30 min for site settings, whose image URLs expire sooner), and a secret-protected manual route covers a missed event. CI runs `pnpm test` and `pnpm build` on pull requests. Content never triggers a deploy.
+Webhook plus tags. A signed route verifies the Notion webhook and calls `revalidateTag('notion-recipes' | 'notion-portfolio' | 'notion-resume' | 'notion-site', { expire: 0 })` so the next visit is already fresh. A 1 hour `revalidate` is the fallback for every cached read, site settings included (`lib/notion/data.ts`), and a secret-protected manual route covers a missed event.
+
+### Webhook route (step 14)
+- `POST /api/revalidate/notion`, `force-dynamic`, `Cache-Control: no-store`. The raw body is read first; the signature (`X-Notion-Signature: sha256=<hex>`, HMAC-SHA256 with the subscription's verification token) is checked with the SDK's `verifyWebhookSignature`.
+- Handshake: Notion first sends an unsigned `{ "verification_token": ... }`. The route answers `200` and logs the token only while `NOTION_WEBHOOK_SECRET` is unset, so the owner copies it into Notion once and sets the secret; after that nothing secret is logged. Missing or bad signature is `401`; secret unset is `503` (fail closed).
+- Event to tag, by `data.parent.data_source_id` (or the entity id for `data_source.*`): cookbook, ingredients, recipe ingredients → `notion-recipes`; portfolio → `notion-portfolio`; resume entries, skill groups → `notion-resume`; site settings → `notion-site`. Anything else (unknown parent, `page.moved`, a delete with no data source) → `notion`. Each unique tag is expired once per request with `{ expire: 0 }`.
+- `POST /api/revalidate` is the manual route: `Authorization: Bearer <REVALIDATE_SECRET>` (compared by hashing both sides, then `timingSafeEqual`), optional `?tag=recipes|portfolio|resume|site`, default everything. Never a secret in the query string. CI runs `pnpm test` and `pnpm build` on pull requests. Content never triggers a deploy.
 
 ## Consequences
 - Notion is read only when a cache is empty, a tag is revalidated, or the fallback elapses.
@@ -25,7 +31,7 @@ Webhook plus tags. A signed route verifies the Notion webhook and calls `revalid
 - Cache tag names are part of the contract: `notion` (all), `notion-recipes` (recipes, ingredients, lines), `notion-portfolio`, `notion-resume`, `notion-site`.
 
 ## Open questions
-- Free-plan webhook delivery is unverified.
+- Free-plan webhook delivery is unverified; it is checked on the preview deployment (add a test recipe row, see whether the event arrives). Until then, the manual route and the 1 hour fallback are the safety net.
 - How to serve Notion-hosted images without keeping signed URLs (tentatively: through `next/image`, refreshed with the cache that holds them).
 - A page that was fetched more than an hour before a visit may carry an expired image URL; the image pipeline must tolerate it.
 
