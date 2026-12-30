@@ -7,7 +7,7 @@ epic_step:
 skip: []
 ---
 # MasterPlan: redesign
-Status: in progress
+Status: done (live on tannerjuby.me since 2026-12-30; open: retire the old Notion tree, CI required check, real-device wake-lock check)
 
 > Renumbered 2026-12-30: old step 15 (cutover) was split into steps 15, 16 and 17, so the clean-up is now step 18. Step plans, logs and commit messages written before this date use the old numbers.
 >
