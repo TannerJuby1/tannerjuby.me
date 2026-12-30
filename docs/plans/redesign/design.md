@@ -22,7 +22,7 @@ Each decision links to the discovery note that holds its evidence and the option
 - Whether cookbook presets (Sourdough, Dinners, Desserts, Mama Juby) come from Notion views on the Recipes database (must be recreated there) or from a code-side list.
 - Slideshow timing: a code constant (about 6 s) unless the owner wants a Notion property.
 - Re-sync of edits made to the old pages after the first migration (writer is create-only today).
-- More variant folds the owner may want: light/dark soy sauce, Greek yogurt, olive/canola/vegetable oil, salted/unsalted butter. (discovery/open-questions.md)
+- More variant folds the owner may want: light/dark soy sauce, Greek yogurt, olive/canola/vegetable oil, salted/unsalted butter.
 
 ## Agreed
 Keep Notion as a private, structured CMS read by a read-only official-API connection at revalidation time, refreshed by webhook so edits show on the next visit. Ship the approved Topo Dark design as vertical slices, each reviewable in a browser. Model recipes as a shared ingredient catalog joined to recipes so scaling, pantry search and shopping lists need no later restructure.

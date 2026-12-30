@@ -36,10 +36,10 @@ The conversation itself, the commits `99ba235` to `e4633b5` on `redesign/v2`, an
 24. Adopt basic-sdlc instead of lite-sdd; add the relevant packs; add project context; whenever a rule or skill is added to a project it also goes to basic-sdlc; write this plan retrospectively with discovery notes; consider a skill from the discovery sessions. (owner) [sdlc-adoption.md]
 
 ## Consequences
-The plan documents mirror these decisions; anything still open is in open-questions.md.
+The plan documents mirror these decisions. The open items were cleared at the cutover on 2026-12-30; the file that listed them is in git history before the step 18 commit.
 
 ## Open questions
-See open-questions.md.
+None. The open items were cleared at the cutover on 2026-12-30 (in git history before the step 18 commit).
 
 ## Links
 - design.md, spec.md, master-plan.md; steps/01 to 05.
