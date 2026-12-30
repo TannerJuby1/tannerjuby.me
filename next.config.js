@@ -40,6 +40,11 @@ export default {
   },
   staticPageGenerationTimeout: 300,
   experimental: {
+    // Notion allows about 3 requests a second per token, so pages are
+    // generated one at a time in one worker (the timeout above is per page).
+    staticGenerationMaxConcurrency: 1,
+    staticGenerationMinPagesPerWorker: 1000,
+    staticGenerationRetryCount: 2,
     optimizePackageImports: ['@mantine/core', '@mantine/hooks']
   },
   images: {
