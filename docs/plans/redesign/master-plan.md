@@ -80,7 +80,7 @@ Marks: ☐ not planned yet · 📝 step plan approved (ready to build) · ✅ do
 15. ✅ **Re-sync and parity script**  (requirements: R4)
     - Change: re-sync edits made to the old pages since the first migration (delete and recreate lines per recipe, through the owner's Notion connector; no write token goes into the repo); a parity script in `scripts/` that requests every path in `docs/baseline/paths.txt` plus the four unlisted live paths against a base URL and reports status, redirect target and content length.
     - Verify: data audit through the site's read path (46 recipes, 12 projects, relations, slugs); parity script unit tests; the script run against the current preview shows what answers today (the baseline for steps 16 and 17).
-16. ☐ **Replace the legacy features**  (requirements: R4, R16)
+16. ✅ **Replace the legacy features**  (requirements: R4, R16)
     - Change: sitemap built from the databases (home, index pages, `/subscribe`, every `/cookbook/<slug>` and `/portfolio/<slug>`); robots without legacy routes; canonical URL and Open Graph and Twitter metadata, with a social image built from the databases, on every page; new 404, error and loading pages without legacy code; root slug URLs answer with a permanent redirect to their nested URLs (`/portfolio/<slug>`, and for recipes `/cookbook/<slug>`), and `/tanner-juby` redirects home, replacing the legacy `app/[pageId]` route.
     - Verify: all 63 baseline paths resolve against the preview (200 or a permanent redirect to a 200) with the parity script; sitemap lists every published page and no unpublished one; a shared link shows a social image; a missing page shows the new 404; no console errors.
 17. ☐ **Cutover and legacy removal**  (requirements: R4, R15, R16)

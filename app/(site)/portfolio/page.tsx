@@ -6,7 +6,9 @@ import { PageHeader } from '@/components/shared/primitives/PageHeader'
 import { PortfolioIndex } from '@/components/modules/portfolio/PortfolioIndex'
 import { TopoBackground } from '@/components/shared/primitives/TopoBackground'
 import { getPortfolioItems } from '@/lib/notion/data'
+import { buildPageMetadata } from '@/lib/metadata/metadata'
 import { coverSrc } from '@/lib/notion/media'
+import { portfolioIndexPath } from '@/lib/notion/slug'
 
 // the words on this page, in one place. The sub heading is placeholder copy for
 // the owner to edit.
@@ -15,10 +17,11 @@ const copy = {
   subtitle: "Projects I've built and things worth reading."
 }
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Portfolio',
-  description: 'Projects and reading, with search and filters.'
-}
+  description: 'Projects and reading, with search and filters.',
+  path: portfolioIndexPath
+})
 
 // One hour, like the cached Notion reads. The filters live in the URL and are
 // applied in the browser, so the page itself stays static.

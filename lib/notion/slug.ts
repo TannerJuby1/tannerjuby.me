@@ -29,8 +29,8 @@ export function getPagePath(slug: string): string {
 export const cookbookPath = '/cookbook'
 
 // A recipe's permanent address, under the cookbook (like /portfolio/<slug>).
-// The old root URL keeps working until step 15 redirects it here; every link
-// goes through this helper.
+// The old root URL is a permanent redirect to here (lib/legacy-redirects.json);
+// every link goes through this helper.
 export function getRecipePath(slug: string): string {
   return `${cookbookPath}/${slug}`
 }
@@ -42,20 +42,7 @@ export const resumePath = '/resume'
 export const portfolioIndexPath = '/portfolio'
 
 // Project pages live under /portfolio. This is their permanent address; at
-// cutover the old root URL redirects here (see step 15 in the master plan).
+// the old root URL redirects here (lib/legacy-redirects.json).
 export function getProjectPath(slug: string): string {
   return `${portfolioIndexPath}/${slug}`
-}
-
-// Root page ids the new `app/(site)` static routes own. The legacy `[pageId]`
-// route must not prerender them too: both would write the same .next file and
-// whichever came last would win. Step 15 deletes the legacy route.
-export const siteOwnedPageIds = [
-  cookbookPath,
-  portfolioIndexPath,
-  resumePath
-].map((path) => path.slice(1))
-
-export function withoutSiteOwnedPages(pageIds: string[]): string[] {
-  return pageIds.filter((pageId) => !siteOwnedPageIds.includes(pageId))
 }

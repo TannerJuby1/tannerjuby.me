@@ -17,6 +17,7 @@ import { Analytics } from '@vercel/analytics/next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 
 import * as config from '@/lib/config'
+import { siteImage } from '@/lib/metadata/metadata'
 
 import { Providers } from './providers'
 
@@ -53,13 +54,15 @@ export const metadata: Metadata = {
     type: 'website',
     siteName: config.name,
     title: config.name,
-    description: config.description
+    description: config.description,
+    images: [siteImage]
   },
   twitter: {
-    card: 'summary',
+    card: 'summary_large_image',
     creator: config.twitter ? `@${config.twitter}` : undefined,
     title: config.name,
-    description: config.description
+    description: config.description,
+    images: [siteImage]
   },
   other: {
     'mobile-web-app-capable': 'yes'

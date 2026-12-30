@@ -11,7 +11,9 @@ import {
   getRecipeLines,
   getRecipes
 } from '@/lib/notion/data'
+import { buildPageMetadata } from '@/lib/metadata/metadata'
 import { coverSrc } from '@/lib/notion/media'
+import { getRecipePath } from '@/lib/notion/slug'
 import {
   groupLines,
   indexIngredients,
@@ -49,7 +51,12 @@ export async function generateMetadata({
     return { title: 'Not found' }
   }
 
-  return { title: recipe.title, description: recipe.overview || undefined }
+  return buildPageMetadata({
+    title: recipe.title,
+    description: recipe.overview,
+    path: getRecipePath(recipe.slug),
+    image: coverSrc(recipe)
+  })
 }
 
 export default async function CookbookRecipePage({ params }: RecipePageProps) {

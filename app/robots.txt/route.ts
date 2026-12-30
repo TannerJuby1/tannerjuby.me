@@ -7,8 +7,7 @@ export function GET() {
     process.env.VERCEL_ENV === 'production'
       ? `User-agent: *
 Allow: /
-Disallow: /api/get-tweet-ast/*
-Disallow: /api/search-notion
+Disallow: /api/
 
 Sitemap: ${host}/sitemap.xml
 `
@@ -20,7 +19,7 @@ Sitemap: ${host}/sitemap.xml
 
   return new Response(body, {
     headers: {
-      'Cache-Control': 'public, max-age=86400, immutable',
+      'Cache-Control': 'public, max-age=86400',
       'Content-Type': 'text/plain'
     }
   })

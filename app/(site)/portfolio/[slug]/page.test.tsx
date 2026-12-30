@@ -7,9 +7,10 @@ const items = vi.hoisted(() => [
     id: 'a',
     slug: 'atomic-components',
     title: 'Atomic Components',
-    summary: 'A library.'
+    summary: 'A library.',
+    hasCover: false
   },
-  { id: 'b', slug: 'burnout', title: 'Burnout', summary: '' }
+  { id: 'b', slug: 'burnout', title: 'Burnout', summary: '', hasCover: true }
 ])
 
 vi.mock('../../../../lib/notion/data', () => ({
@@ -36,15 +37,31 @@ describe('project page', () => {
     ])
   })
 
-  it('gives the title and summary as metadata', async () => {
-    expect(await generateMetadata(params('atomic-components'))).toEqual({
-      title: 'Atomic Components',
-      description: 'A library.'
+  it('gives the title, summary and canonical path as metadata, with the site image when there is no cover', async () => {
+    const metadata = await generateMetadata(params('atomic-components'))
+
+    expect(metadata.title).toBe('Atomic Components')
+    expect(metadata.description).toBe('A library.')
+    expect(metadata.alternates).toEqual({
+      canonical: '/portfolio/atomic-components'
     })
-    expect(await generateMetadata(params('burnout'))).toEqual({
-      title: 'Burnout',
-      description: undefined
+    expect(metadata.openGraph).toMatchObject({
+      url: '/portfolio/atomic-components'
     })
+    expect(metadata.openGraph).toMatchObject({
+      images: ['/opengraph-image']
+    })
+  })
+
+  it('uses the signed cover path as the social image when there is a cover', async () => {
+    vi.stubEnv('NOTION_TOKEN', 'test-token')
+    const metadata = await generateMetadata(params('burnout'))
+
+    expect(metadata.description).toBeUndefined()
+    expect(metadata.openGraph).toMatchObject({
+      images: [expect.stringMatching(/^\/media\/page\/b\/[0-9a-f]{64}$/)]
+    })
+    vi.unstubAllEnvs()
   })
 
   // The status stays 200 (a soft 404, see the step 9 log); the page itself

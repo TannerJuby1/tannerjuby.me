@@ -9,9 +9,6 @@ import {
   getPageSlug,
   getProjectPath,
   portfolioIndexPath,
-  resumePath,
-  siteOwnedPageIds,
-  withoutSiteOwnedPages,
   normalizeTitle
 } from './slug.ts'
 
@@ -133,30 +130,4 @@ test('the cookbook index lives at /cookbook and getRecipePath gives the current 
 test('getPagePath puts a slug at the site root, where the live pages are served', () => {
   assert.equal(getPagePath('barbacoa'), '/barbacoa')
   assert.equal(getPagePath('asu-analytics-portal'), '/asu-analytics-portal')
-})
-
-test('the pages the new site owns are the static route paths without their slash', () => {
-  assert.deepEqual(
-    siteOwnedPageIds,
-    [cookbookPath, portfolioIndexPath, resumePath].map((path) => path.slice(1))
-  )
-  assert.deepEqual([...siteOwnedPageIds].sort(), [
-    'cookbook',
-    'portfolio',
-    'resume'
-  ])
-})
-
-test('withoutSiteOwnedPages drops only the site-owned ids and keeps the order', () => {
-  assert.deepEqual(
-    withoutSiteOwnedPages([
-      'beef-roll',
-      'cookbook',
-      'portfolio',
-      'barbacoa',
-      'resume'
-    ]),
-    ['beef-roll', 'barbacoa']
-  )
-  assert.deepEqual(withoutSiteOwnedPages([]), [])
 })

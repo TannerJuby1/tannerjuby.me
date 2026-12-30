@@ -1,11 +1,26 @@
+import legacyRedirects from './lib/legacy-redirects.json' with { type: 'json' }
+
 export default {
+  // The old site served recipes and projects at the root. The set is closed
+  // (see lib/legacy-redirects.test.ts); renaming a published slug needs an
+  // edit in lib/legacy-redirects.json.
   async redirects() {
     return [
       {
         source: '/blog',
         destination: '/portfolio',
         permanent: true
-      }
+      },
+      {
+        source: '/tanner-juby',
+        destination: '/',
+        permanent: true
+      },
+      ...Object.entries(legacyRedirects).map(([source, destination]) => ({
+        source,
+        destination,
+        permanent: true
+      }))
     ]
   },
   // The topographic SVGs in public/topo are not hashed and change rarely, so

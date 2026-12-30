@@ -9,13 +9,19 @@ import {
   getSiteSettings,
   getSkillGroups
 } from '@/lib/notion/data'
+import { buildPageMetadata } from '@/lib/metadata/metadata'
+import { resumePath } from '@/lib/notion/slug'
 import { splitEntries } from '@/lib/resume/resume'
 
 // One hour, like the cached Notion reads. Must be a literal for Next to read it.
 export const revalidate = 3600
 export const maxDuration = 60
 
-export const metadata: Metadata = { title: 'Resume' }
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Resume',
+  description: `${author}'s work history, education and skills.`,
+  path: resumePath
+})
 
 export default async function ResumeRoute() {
   const [settings, entries, skillGroups] = await Promise.all([

@@ -7,7 +7,9 @@ import { PageContainer } from '@/components/shared/primitives/PageContainer'
 import { PageHeader } from '@/components/shared/primitives/PageHeader'
 import { buildRecipeCards } from '@/lib/cookbook/cards'
 import { getIngredients, getRecipeLines, getRecipes } from '@/lib/notion/data'
+import { buildPageMetadata } from '@/lib/metadata/metadata'
 import { coverSrc } from '@/lib/notion/media'
+import { cookbookPath } from '@/lib/notion/slug'
 
 // the words on this page, in one place
 const copy = {
@@ -15,10 +17,11 @@ const copy = {
   subtitle: 'Forget the 20 minute essay. Just the recipe.'
 }
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: 'Cookbook',
-  description: 'Ingredients and steps. Search and filter every recipe.'
-}
+  description: 'Ingredients and steps. Search and filter every recipe.',
+  path: cookbookPath
+})
 
 // One hour, like the cached Notion reads. The filters live in the URL and are
 // applied in the browser, so the page itself stays static.

@@ -1,16 +1,25 @@
+import type { Metadata } from 'next'
+
 import { FeaturedRecipes } from '@/components/modules/home/FeaturedRecipes'
 import { FeaturedWork } from '@/components/modules/home/FeaturedWork'
 import { Hero } from '@/components/modules/home/Hero'
 import { ResumeCard } from '@/components/modules/home/ResumeCard'
 import { TopoBackground } from '@/components/shared/primitives/TopoBackground'
-import { author } from '@/lib/config'
+import { author, description, name } from '@/lib/config'
 import { selectFeatured } from '@/lib/home/featured'
+import { buildPageMetadata } from '@/lib/metadata/metadata'
 import {
   getPortfolioItems,
   getRecipes,
   getSiteSettings
 } from '@/lib/notion/data'
 import { coverSrc } from '@/lib/notion/media'
+
+export const metadata: Metadata = buildPageMetadata({
+  title: name,
+  description,
+  path: '/'
+})
 
 // One hour, like the cached Notion reads. The page holds only stable
 // `/media/site/...` image paths, never signed Notion URLs, so it can live this

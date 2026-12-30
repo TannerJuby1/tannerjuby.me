@@ -7,7 +7,9 @@ import { PageContainer } from '@/components/shared/primitives/PageContainer'
 import { TopoBackground } from '@/components/shared/primitives/TopoBackground'
 import { getPortfolioBody, getPortfolioItems } from '@/lib/notion/data'
 import { collectHeadings } from '@/lib/notion/headings'
+import { buildPageMetadata } from '@/lib/metadata/metadata'
 import { coverSrc } from '@/lib/notion/media'
+import { getProjectPath } from '@/lib/notion/slug'
 import { findProject } from '@/lib/portfolio/portfolio'
 
 // One hour, like the cached Notion reads. A project added in Notion after the
@@ -36,7 +38,12 @@ export async function generateMetadata({
     return { title: 'Not found' }
   }
 
-  return { title: item.title, description: item.summary || undefined }
+  return buildPageMetadata({
+    title: item.title,
+    description: item.summary,
+    path: getProjectPath(item.slug),
+    image: coverSrc(item)
+  })
 }
 
 export default async function ProjectPage({ params }: ProjectPageProps) {
