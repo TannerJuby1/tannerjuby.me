@@ -1,6 +1,7 @@
-import { Avatar, Container, Group, Stack, Text, Title } from '@mantine/core'
+import { Avatar, Group, Stack, Text, Title } from '@mantine/core'
 import NextImage from 'next/image'
 
+import { PageContainer } from '../../../shared/primitives/PageContainer'
 import { HeroSlideshow, type HeroImage } from '../HeroSlideshow'
 
 type HeroProps = {
@@ -24,7 +25,7 @@ export function Hero({
 }: HeroProps) {
   return (
     <HeroSlideshow images={images}>
-      <Container size='lg' py={{ base: 70, sm: 120 }}>
+      <PageContainer py={{ base: 70, sm: 120 }}>
         <Stack gap='lg' maw={720}>
           <Title order={1} fz={{ base: 40, sm: 64 }} lh={1.08}>
             {headline}
@@ -73,7 +74,7 @@ export function Hero({
             </Stack>
           </Group>
         </Stack>
-      </Container>
+      </PageContainer>
     </HeroSlideshow>
   )
 }

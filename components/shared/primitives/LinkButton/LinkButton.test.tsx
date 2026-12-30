@@ -12,4 +12,30 @@ describe('LinkButton', () => {
       '/resume'
     )
   })
+
+  it('is the filled green primary button by default', () => {
+    render(<LinkButton href='/resume'>View resume</LinkButton>)
+
+    const link = screen.getByRole('link', { name: 'View resume' })
+
+    expect(link).not.toHaveAttribute('data-variant', 'outline')
+  })
+
+  it.each([
+    ['secondary', 'ember'],
+    ['link', 'cyan']
+  ] as const)('the %s tone is an outline button in %s', (tone, color) => {
+    render(
+      <LinkButton href='/x' tone={tone}>
+        Go
+      </LinkButton>
+    )
+
+    const link = screen.getByRole('link', { name: 'Go' })
+
+    expect(link).toHaveAttribute('data-variant', 'outline')
+    expect(link.style.getPropertyValue('--button-color')).toBe(
+      `var(--mantine-color-${color}-outline)`
+    )
+  })
 })

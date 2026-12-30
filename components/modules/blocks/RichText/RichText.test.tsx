@@ -47,4 +47,16 @@ describe('RichText', () => {
       fontWeight: '700'
     })
   })
+
+  it('shows links in the cyan link colour', () => {
+    render(
+      <RichText
+        runs={[{ text: 'the source', href: 'https://example.com/a' }]}
+      />
+    )
+
+    expect(screen.getByRole('link', { name: 'the source' }).style.color).toBe(
+      'var(--mantine-color-cyan-text)'
+    )
+  })
 })

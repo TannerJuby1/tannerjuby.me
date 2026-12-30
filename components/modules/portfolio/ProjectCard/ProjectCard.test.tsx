@@ -13,6 +13,17 @@ const item = {
   summary: 'Dashboards for advisors.'
 }
 
+// A light-variant badge draws its fill and text from these Mantine variables;
+// the theme's resolver gives them the visible dark-mode values.
+function badgeColors(name: string) {
+  const badge = screen.getByText(name).closest<HTMLElement>('[data-variant]')!
+
+  return {
+    variant: badge.dataset.variant,
+    fill: badge.style.getPropertyValue('--badge-bg')
+  }
+}
+
 describe('ProjectCard', () => {
   it('links to the project page and shows what the project is', () => {
     render(<ProjectCard item={item} />)
@@ -67,5 +78,35 @@ describe('ProjectCard', () => {
     render(<ProjectCard item={{ ...item, project: '' }} />)
 
     expect(screen.getByText('2021 - 2022')).toBeVisible()
+  })
+
+  it('shows the type in cyan and the tags in green, both light chips', () => {
+    render(<ProjectCard item={item} />)
+
+    expect(badgeColors('My Projects')).toEqual({
+      variant: 'light',
+      fill: 'var(--mantine-color-cyan-light)'
+    })
+    expect(badgeColors('React')).toEqual({
+      variant: 'light',
+      fill: 'var(--mantine-color-mint-light)'
+    })
+  })
+
+  it("shows a topo tile with the title's initial, or the cover photo when there is one", () => {
+    const { container, rerender } = render(<ProjectCard item={item} />)
+
+    expect(screen.getByText('A').closest('[data-cover-tile]')).toHaveAttribute(
+      'aria-hidden',
+      'true'
+    )
+    expect(container.querySelector('img')).toBeNull()
+
+    rerender(<ProjectCard item={{ ...item, cover: '/media/page/p-1/sig' }} />)
+
+    expect(container.querySelector('img')!.getAttribute('src')).toContain(
+      encodeURIComponent('/media/page/p-1/sig')
+    )
+    expect(screen.queryByText('A')).not.toBeInTheDocument()
   })
 })

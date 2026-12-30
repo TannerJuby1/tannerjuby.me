@@ -8,8 +8,20 @@ const base = {
   slug: 'barbacoa',
   title: 'Barbacoa',
   overview: '',
+  types: [] as string[],
   tags: [] as string[],
   searchText: 'Barbacoa'
+}
+
+// A light-variant badge draws its fill and text from these Mantine variables;
+// the theme's resolver gives them the visible dark-mode values.
+function badgeColors(name: string) {
+  const badge = screen.getByText(name).closest<HTMLElement>('[data-variant]')!
+
+  return {
+    variant: badge.dataset.variant,
+    fill: badge.style.getPropertyValue('--badge-bg')
+  }
 }
 
 describe('RecipeCard', () => {
@@ -52,10 +64,14 @@ describe('RecipeCard', () => {
     expect(screen.getByText('30 min')).toBeVisible()
   })
 
-  it('shows at most three tags', () => {
+  it('shows at most three chips in all, types before tags', () => {
     render(
       <RecipeCard
-        item={{ ...base, tags: ['Dinner', 'Beef', 'Crock Pot', 'Mama Juby'] }}
+        item={{
+          ...base,
+          types: ['Dinner'],
+          tags: ['Beef', 'Crock Pot', 'Mama Juby']
+        }}
       />
     )
 
@@ -65,16 +81,70 @@ describe('RecipeCard', () => {
     expect(screen.queryByText('Mama Juby')).not.toBeInTheDocument()
   })
 
-  it('shows the emoji icon as a decorative tile only when the recipe has one', () => {
-    const { rerender } = render(<RecipeCard item={{ ...base, icon: '🌮' }} />)
+  it('fills the three chips with types when there are that many', () => {
+    render(
+      <RecipeCard
+        item={{ ...base, types: ['Dinner', 'Side', 'Soup'], tags: ['Beef'] }}
+      />
+    )
 
-    const icon = screen.getByText('🌮')
-    expect(icon).toBeVisible()
-    expect(icon).toHaveAttribute('aria-hidden', 'true')
-    // the link's name stays the title
-    expect(screen.getByRole('link', { name: 'Barbacoa' })).toBeVisible()
+    expect(screen.queryByText('Beef')).not.toBeInTheDocument()
+    expect(screen.getByText('Soup')).toBeVisible()
+  })
 
-    rerender(<RecipeCard item={base} />)
-    expect(screen.queryByText('🌮')).not.toBeInTheDocument()
+  it('shows a topic emoji tile when there is no cover, and no image', () => {
+    const { container } = render(
+      <RecipeCard item={{ ...base, types: ['Dinner'], tags: ['Pasta'] }} />
+    )
+
+    expect(screen.getByText('🍝')).toHaveAttribute('aria-hidden', 'true')
+    expect(container.querySelector('img')).toBeNull()
+    // the hidden tile adds nothing to the link's name
+    expect(
+      screen.getByRole('link', { name: 'Barbacoa Dinner Pasta' })
+    ).toBeVisible()
+  })
+
+  it("shows the recipe's own icon instead of the topic emoji when it has one", () => {
+    render(<RecipeCard item={{ ...base, tags: ['Pasta'], icon: '🌮' }} />)
+
+    expect(screen.getByText('🌮')).toBeVisible()
+    expect(screen.queryByText('🍝')).not.toBeInTheDocument()
+  })
+
+  it('shows the cover photo, not a tile, when the recipe has a cover', () => {
+    const { container } = render(
+      <RecipeCard
+        item={{ ...base, tags: ['Pasta'], cover: '/media/page/rec-1/abc' }}
+      />
+    )
+
+    expect(container.querySelector('img')!.getAttribute('src')).toContain(
+      encodeURIComponent('/media/page/rec-1/abc')
+    )
+    expect(screen.queryByText('🍝')).not.toBeInTheDocument()
+  })
+
+  it('shows types as light cyan chips and tags as light green chips', () => {
+    render(
+      <RecipeCard item={{ ...base, types: ['Dinner'], tags: ['Pasta'] }} />
+    )
+
+    expect(badgeColors('Dinner')).toEqual({
+      variant: 'light',
+      fill: 'var(--mantine-color-cyan-light)'
+    })
+    expect(badgeColors('Pasta')).toEqual({
+      variant: 'light',
+      fill: 'var(--mantine-color-mint-light)'
+    })
+  })
+
+  it('picks the emoji from the types too, since Dessert, Soup and Side are types now', () => {
+    render(
+      <RecipeCard item={{ ...base, types: ['Dessert'], tags: ['Baking'] }} />
+    )
+
+    expect(screen.getByText('🍰')).toBeVisible()
   })
 })

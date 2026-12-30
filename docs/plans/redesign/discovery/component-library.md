@@ -9,7 +9,7 @@ Build the new UI from scratch with CSS modules, or on a component library? What 
 - Mantine is at 9.9.3 (`npm view @mantine/core version`); peers: React ^19.2, `@mantine/hooks` 9.9.3. The repo is on React 19.2.8 and Next 16.3.
 - Mantine's Next.js guide (mantine.dev/guides/next): needs `postcss-preset-mantine`, `ColorSchemeScript` and `MantineProvider` in the layout and `@mantine/core/styles.css`; components render on the client but entry points carry `'use client'`, so server pages can use them; compound components (`Popover.Target`) need `'use client'` or the `PopoverTarget` form; `optimizePackageImports` enables tree shaking.
 - Mantine's Vitest guide: vitest, jsdom and Testing Library, a `MantineProvider` render wrapper, mocks for `matchMedia` and `ResizeObserver`.
-- Legacy pages (`/[pageId]`, react-notion-x) share the root layout and global CSS until step 14.
+- Legacy pages (`/[pageId]`, react-notion-x) share the root layout and global CSS until step 15.
 
 ## Options considered
 - No library, CSS modules: lightest, but menus, focus handling and later cookbook filters are hand-built.
@@ -27,6 +27,6 @@ Owner chose Mantine; rules (also written to basic-sdlc's `mantine` pack, enabled
 ## Consequences
 - Adds `@mantine/core`, `@mantine/hooks`, `postcss`, `postcss-preset-mantine`, `postcss-simple-vars`, `sass`, `vitest`, `jsdom` and Testing Library; `pnpm test` gains a Vitest run.
 - Replaces `styles/topo.css` plus hand CSS with a Mantine theme (`createTheme`) carrying the Topo Dark tokens.
-- Legacy components in `components/` stay as they are and are deleted at step 14; they do not need to follow the folder rule.
+- Legacy components in `components/` stay as they are and are deleted at step 15; they do not need to follow the folder rule.
 - Risk: Mantine's global stylesheet and normalizer could leak into legacy pages; step 6 checks this against baseline screenshots.
 - Rules: packs/mantine in basic-sdlc (`mantine-first`, `style-props-then-scss-modules`, `atomic-component-folders`).

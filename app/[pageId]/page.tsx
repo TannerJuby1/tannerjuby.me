@@ -32,7 +32,7 @@ export async function generateStaticParams() {
   ]
 
   // Departure from "legacy is untouched" (step 12): the new site owns these
-  // pages, and prerendering both overwrote them. Step 14 deletes this route.
+  // pages, and prerendering both overwrote them. Step 15 deletes this route.
   return withoutSiteOwnedPages(pageIds).map((pageId) => ({ pageId }))
 }
 

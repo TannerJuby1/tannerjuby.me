@@ -14,6 +14,7 @@ import type {
   Block,
   ListItem as ListItemData
 } from '../../../../lib/notion/blocks'
+import { headingIds } from '../../../../lib/notion/headings'
 import { BookmarkBlock } from '../BookmarkBlock'
 import { ImageBlock } from '../ImageBlock'
 import { RichText } from '../RichText'
@@ -21,6 +22,11 @@ import { RichText } from '../RichText'
 type BlockRendererProps = {
   blocks: Block[]
 }
+
+// The id of every heading block, so the page's table of contents can link to it.
+type Ids = Map<Block, string>
+
+type BlocksProps = BlockRendererProps & { ids: Ids }
 
 const columnCount = 12
 
@@ -72,21 +78,21 @@ function warnUnsupported(blocks: Block[]) {
   }
 }
 
-function Item({ item }: { item: ListItemData }) {
+function Item({ item, ids }: { item: ListItemData; ids: Ids }) {
   return (
     <ListItem>
       <RichText runs={item.runs} />
-      <Blocks blocks={item.children} />
+      <Blocks blocks={item.children} ids={ids} />
     </ListItem>
   )
 }
 
-function BlockView({ block }: { block: Block }) {
+function BlockView({ block, ids }: { block: Block; ids: Ids }) {
   switch (block.type) {
     case 'heading':
       // The page's own title is the h1, so headings start at h2.
       return (
-        <Title order={(block.level + 1) as 2 | 3 | 4 | 5}>
+        <Title order={(block.level + 1) as 2 | 3 | 4 | 5} id={ids.get(block)}>
           <RichText runs={block.runs} />
         </Title>
       )
@@ -100,7 +106,7 @@ function BlockView({ block }: { block: Block }) {
       return (
         <List type={block.ordered ? 'ordered' : 'unordered'} spacing='xs'>
           {block.items.map((item, index) => (
-            <Item key={index} item={item} />
+            <Item key={index} item={item} ids={ids} />
           ))}
         </List>
       )
@@ -128,7 +134,7 @@ function BlockView({ block }: { block: Block }) {
                   sm: Math.max(1, Math.round(column.ratio * columnCount))
                 }}
               >
-                <Blocks blocks={column.blocks} />
+                <Blocks blocks={column.blocks} ids={ids} />
               </GridCol>
             ))}
         </Grid>
@@ -140,7 +146,7 @@ function BlockView({ block }: { block: Block }) {
   }
 }
 
-function Blocks({ blocks }: BlockRendererProps) {
+function Blocks({ blocks, ids }: BlocksProps) {
   const visible = blocks.filter(hasContent)
 
   if (visible.length === 0) {
@@ -150,7 +156,7 @@ function Blocks({ blocks }: BlockRendererProps) {
   return (
     <Stack gap='md'>
       {visible.map((block, index) => (
-        <BlockView key={index} block={block} />
+        <BlockView key={index} block={block} ids={ids} />
       ))}
     </Stack>
   )
@@ -159,5 +165,5 @@ function Blocks({ blocks }: BlockRendererProps) {
 export function BlockRenderer({ blocks }: BlockRendererProps) {
   warnUnsupported(blocks)
 
-  return <Blocks blocks={blocks} />
+  return <Blocks blocks={blocks} ids={headingIds(blocks)} />
 }

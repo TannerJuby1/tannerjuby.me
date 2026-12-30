@@ -1,6 +1,7 @@
-import { Anchor, Badge, Group, Stack, Text, Title } from '@mantine/core'
+import { Badge, Group, Stack } from '@mantine/core'
 import type { ReactNode } from 'react'
 
+import { topicEmoji } from '../../../../lib/covers/covers'
 import { cookbookPath } from '../../../../lib/notion/slug'
 import { writeFilters } from '../../../../lib/cookbook/cookbook'
 import {
@@ -8,15 +9,23 @@ import {
   type ScalableSection
 } from '../../../../lib/recipes/display'
 import { safeHttpsUrl } from '../../../../lib/safe-url'
+import { PageHeader } from '../../../shared/primitives/PageHeader'
+import { EmojiTile } from '../../../shared/primitives/EmojiTile'
+import { CoverBanner } from '../../../shared/primitives/CoverBanner'
+import { OutLinkButton } from '../../../shared/primitives/OutLinkButton'
 import { LinkAnchor } from '../../../shared/primitives/LinkAnchor'
 import { CookMode } from '../CookMode'
 import { RecipeFact } from '../RecipeFact'
 import { RecipeIngredients } from '../RecipeIngredients'
 
 export type RecipePageRecipe = {
+  slug: string
   title: string
   overview: string
   icon?: string
+  // the stable `/media/page/...` path, when the recipe has a Notion cover
+  cover?: string
+  types: string[]
   tags: string[]
   servings?: number
   totalMinutes?: number
@@ -30,8 +39,8 @@ type RecipePageProps = {
   children?: ReactNode
 }
 
-const tagPath = (tag: string) =>
-  `${cookbookPath}?${writeFilters({ q: '', tags: [tag] })}`
+const filterPath = (filters: { types?: string[]; tags?: string[] }) =>
+  `${cookbookPath}?${writeFilters({ q: '', types: [], tags: [], ...filters })}`
 
 export function RecipePage({ recipe, sections, children }: RecipePageProps) {
   const sourceUrl = safeHttpsUrl(recipe.sourceUrl)
@@ -44,14 +53,9 @@ export function RecipePage({ recipe, sections, children }: RecipePageProps) {
         </RecipeFact>
       ) : null}
       {sourceUrl && (
-        <Anchor
-          href={sourceUrl}
-          target='_blank'
-          rel='noopener noreferrer'
-          fw={600}
-        >
+        <OutLinkButton href={sourceUrl} size='compact-sm'>
           Source ↗
-        </Anchor>
+        </OutLinkButton>
       )}
     </>
   )
@@ -61,25 +65,43 @@ export function RecipePage({ recipe, sections, children }: RecipePageProps) {
       <LinkAnchor href={cookbookPath} fw={600}>
         ← Back to cookbook
       </LinkAnchor>
+      <CoverBanner cover={recipe.cover} />
       <Stack gap='xs'>
-        <Group gap='sm' wrap='nowrap' align='center'>
-          {recipe.icon && (
-            <Text fz={40} lh={1} aria-hidden='true'>
-              {recipe.icon}
-            </Text>
-          )}
-          <Title order={1}>{recipe.title}</Title>
-        </Group>
-        {recipe.overview && (
-          <Text c='dimmed' fz='lg'>
-            {recipe.overview}
-          </Text>
-        )}
-        {recipe.tags.length > 0 && (
+        <PageHeader
+          title={recipe.title}
+          subtitle={recipe.overview || undefined}
+          leading={
+            recipe.cover ? undefined : (
+              <EmojiTile
+                slug={recipe.slug}
+                emoji={
+                  recipe.icon ??
+                  topicEmoji([...recipe.types, ...recipe.tags], recipe.title)
+                }
+              />
+            )
+          }
+        />
+        {(recipe.types.length > 0 || recipe.tags.length > 0) && (
           <Group gap={6}>
+            {recipe.types.map((type) => (
+              <LinkAnchor
+                key={`type-${type}`}
+                href={filterPath({ types: [type] })}
+                underline='never'
+              >
+                <Badge variant='light' color='cyan' size='sm'>
+                  {type}
+                </Badge>
+              </LinkAnchor>
+            ))}
             {recipe.tags.map((tag) => (
-              <LinkAnchor key={tag} href={tagPath(tag)} underline='never'>
-                <Badge variant='outline' color='gray' size='sm'>
+              <LinkAnchor
+                key={`tag-${tag}`}
+                href={filterPath({ tags: [tag] })}
+                underline='never'
+              >
+                <Badge variant='light' size='sm'>
                   {tag}
                 </Badge>
               </LinkAnchor>

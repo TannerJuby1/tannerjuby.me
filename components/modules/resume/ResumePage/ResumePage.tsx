@@ -1,19 +1,12 @@
-import {
-  Anchor,
-  Avatar,
-  Button,
-  Container,
-  Grid,
-  GridCol,
-  Stack,
-  Text,
-  Title
-} from '@mantine/core'
+import { Anchor, Avatar, Grid, GridCol, Stack, Text } from '@mantine/core'
 import NextImage from 'next/image'
 
 import type { Block } from '../../../../lib/notion/blocks'
 import type { ResumeEntry } from '../../../../lib/notion/types'
 import { safeHttpsUrl } from '../../../../lib/safe-url'
+import { PageContainer } from '../../../shared/primitives/PageContainer'
+import { PageHeader } from '../../../shared/primitives/PageHeader'
+import { OutLinkButton } from '../../../shared/primitives/OutLinkButton'
 import { SectionHeading } from '../../../shared/primitives/SectionHeading'
 import { ResumeEntryItem } from '../ResumeEntryItem'
 import { SkillGroups, type SkillGroupsProps } from '../SkillGroups'
@@ -60,7 +53,7 @@ export function ResumePage({
   const hasSkills = skillGroups.some(({ items }) => items.length > 0)
 
   return (
-    <Container size='lg' py='xl'>
+    <PageContainer py='xl'>
       <Grid gap='xl'>
         <GridCol span={{ base: 12, md: 4 }}>
           <Stack gap='md' component='aside'>
@@ -79,10 +72,7 @@ export function ResumePage({
                 TJ
               </Avatar>
             )}
-            <Stack gap={4}>
-              <Title order={1}>{name}</Title>
-              {title && <Text c='dimmed'>{title}</Text>}
-            </Stack>
+            <PageHeader title={name} subtitle={title || undefined} />
             <Stack gap={4} ff='monospace' fz='sm'>
               {phone && <Text inherit>{phone}</Text>}
               {email && (
@@ -102,14 +92,9 @@ export function ResumePage({
               )}
             </Stack>
             {pdf && (
-              <Button
-                component='a'
-                href={pdf}
-                {...externalProps}
-                w='fit-content'
-              >
+              <OutLinkButton href={pdf} w='fit-content'>
                 Download PDF
-              </Button>
+              </OutLinkButton>
             )}
           </Stack>
         </GridCol>
@@ -155,6 +140,6 @@ export function ResumePage({
           </Stack>
         </GridCol>
       </Grid>
-    </Container>
+    </PageContainer>
   )
 }

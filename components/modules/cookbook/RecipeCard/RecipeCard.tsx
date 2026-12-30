@@ -1,12 +1,14 @@
 import { Badge, Group, Stack, Text, Title } from '@mantine/core'
 
+import { cardChips } from '../../../../lib/cookbook/cookbook'
 import type { RecipeCardData } from '../../../../lib/cookbook/cards'
 import { getRecipePath } from '../../../../lib/notion/slug'
+import { CardCover } from '../../../shared/primitives/CardCover'
 import { LinkCard } from '../../../shared/primitives/LinkCard'
 
 export type RecipeCardItem = RecipeCardData
 
-const maxTags = 3
+const maxChips = 3
 
 export function RecipeCard({ item }: { item: RecipeCardItem }) {
   const meta = [
@@ -16,14 +18,19 @@ export function RecipeCard({ item }: { item: RecipeCardItem }) {
     .filter(Boolean)
     .join(' · ')
 
+  const chips = cardChips(item.types, item.tags, maxChips)
+
   return (
     <LinkCard href={getRecipePath(item.slug)} h='100%'>
       <Stack gap='xs'>
-        {item.icon && (
-          <Text fz={32} lh={1} aria-hidden='true'>
-            {item.icon}
-          </Text>
-        )}
+        <CardCover
+          kind='recipe'
+          slug={item.slug}
+          title={item.title}
+          tags={[...item.types, ...item.tags]}
+          icon={item.icon}
+          cover={item.cover}
+        />
         <Title order={3} fz='xl'>
           {item.title}
         </Title>
@@ -33,11 +40,16 @@ export function RecipeCard({ item }: { item: RecipeCardItem }) {
             {meta}
           </Text>
         )}
-        {item.tags.length > 0 && (
+        {chips.length > 0 && (
           <Group gap={6}>
-            {item.tags.slice(0, maxTags).map((tag) => (
-              <Badge key={tag} variant='outline' color='gray' size='sm'>
-                {tag}
+            {chips.map(({ label, kind }) => (
+              <Badge
+                key={`${kind}-${label}`}
+                variant='light'
+                color={kind === 'type' ? 'cyan' : undefined}
+                size='sm'
+              >
+                {label}
               </Badge>
             ))}
           </Group>

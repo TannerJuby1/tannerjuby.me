@@ -1,12 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { signMedia } from '../../lib/notion/media'
+import { coverPath, signMedia } from '../../lib/notion/media'
 
 // Only the boundaries are faked: the Notion client and the network. The route
 // files, signature check and response code are the real ones.
 
 const notion = vi.hoisted(() => ({
   retrieve: vi.fn<(args: { block_id: string }) => Promise<unknown>>(),
+  pageRetrieve: vi.fn<(args: { page_id: string }) => Promise<unknown>>(),
   dataSourceRetrieve: vi.fn<() => Promise<unknown>>(),
   dataSourceQuery: vi.fn<() => Promise<unknown>>()
 }))
@@ -14,6 +15,7 @@ const notion = vi.hoisted(() => ({
 vi.mock('../../lib/notion/data.ts', () => ({
   getClient: () => ({
     blocks: { retrieve: notion.retrieve },
+    pages: { retrieve: notion.pageRetrieve },
     dataSources: {
       retrieve: notion.dataSourceRetrieve,
       query: notion.dataSourceQuery
@@ -22,6 +24,7 @@ vi.mock('../../lib/notion/data.ts', () => ({
 }))
 
 import { GET as getBlock } from './block/[id]/[sig]/route'
+import { GET as getCover } from './page/[id]/[sig]/route'
 import { GET as getSite } from './site/[...target]/route'
 
 const token = 'test-token-not-real'
@@ -206,5 +209,174 @@ describe('GET /media/site/[...target]', () => {
 
     expect(response.status).toBe(404)
     expect(notion.dataSourceQuery).not.toHaveBeenCalled()
+  })
+})
+
+describe('GET /media/page/[id]/[sig]', () => {
+  const sigOf = (id: string) => coverPath(id, token).split('/')[4]!
+  const cover = {
+    object: 'page',
+    cover: { type: 'file', file: { url: `${host}/bucket/cover.png?sig=1` } }
+  }
+
+  it('answers 404 for a bad signature without asking Notion or the network', async () => {
+    notion.pageRetrieve.mockResolvedValue(cover)
+
+    const response = await getCover(request, blockParams(blockId, 'deadbeef'))
+
+    expect(response.status).toBe(404)
+    expect(await response.text()).toBe('')
+    expect(notion.pageRetrieve).not.toHaveBeenCalled()
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    ['abc'],
+    ['../x'],
+    [`${blockId}0`],
+    ['zz0e8a64-1111-4222-8333-444455556666']
+  ])(
+    'answers 404 for the malformed id %s even with a genuine signature, with no Notion call or fetch',
+    async (id) => {
+      notion.pageRetrieve.mockResolvedValue(cover)
+
+      const response = await getCover(request, blockParams(id, sigOf(id)))
+
+      expect(response.status).toBe(404)
+      expect(notion.pageRetrieve).not.toHaveBeenCalled()
+      expect(fetchMock).not.toHaveBeenCalled()
+    }
+  )
+
+  it('serves the cover image bytes for a valid signature', async () => {
+    notion.pageRetrieve.mockResolvedValue(cover)
+
+    const response = await getCover(
+      request,
+      blockParams(blockId, sigOf(blockId))
+    )
+
+    expect(response.status).toBe(200)
+    expect(response.headers.get('Content-Type')).toBe('image/png')
+    expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff')
+    expect(new Uint8Array(await response.arrayBuffer())).toEqual(png)
+    expect(notion.pageRetrieve).toHaveBeenCalledExactlyOnceWith({
+      page_id: blockId
+    })
+    expect(fetchMock.mock.calls[0]?.[0]).toBe(`${host}/bucket/cover.png?sig=1`)
+  })
+
+  it('answers 404 for an external cover and for no cover, fetching nothing', async () => {
+    notion.pageRetrieve.mockResolvedValueOnce({
+      object: 'page',
+      cover: { type: 'external', external: { url: 'https://x.test/c.jpg' } }
+    })
+    const external = await getCover(
+      request,
+      blockParams(blockId, sigOf(blockId))
+    )
+
+    notion.pageRetrieve.mockResolvedValueOnce({ object: 'page', cover: null })
+    const none = await getCover(request, blockParams(blockId, sigOf(blockId)))
+
+    expect(external.status).toBe(404)
+    expect(none.status).toBe(404)
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('rejects a block signature as a cover signature, asking neither Notion nor the network', async () => {
+    notion.pageRetrieve.mockResolvedValue(cover)
+
+    const response = await getCover(
+      request,
+      blockParams(blockId, signMedia(blockId, token))
+    )
+
+    expect(response.status).toBe(404)
+    expect(notion.pageRetrieve).not.toHaveBeenCalled()
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('rejects a cover signature on the block route, asking neither Notion nor the network', async () => {
+    notion.retrieve.mockResolvedValue(imageBlock)
+
+    const response = await getBlock(
+      request,
+      blockParams(blockId, sigOf(blockId))
+    )
+
+    expect(response.status).toBe(404)
+    expect(notion.retrieve).not.toHaveBeenCalled()
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  // The cover goes through the same bounded fetch as every media route.
+  it('refuses a cover on a host that is not allowed, without fetching it', async () => {
+    notion.pageRetrieve.mockResolvedValue({
+      object: 'page',
+      cover: { type: 'file', file: { url: 'https://evil.example/cover.png' } }
+    })
+
+    const response = await getCover(
+      request,
+      blockParams(blockId, sigOf(blockId))
+    )
+
+    expect(response.status).toBe(404)
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('does not follow a redirect to another address', async () => {
+    notion.pageRetrieve.mockResolvedValue(cover)
+    fetchMock.mockResolvedValue(
+      new Response(null, {
+        status: 302,
+        headers: { Location: 'http://169.254.169.254/' }
+      })
+    )
+
+    const response = await getCover(
+      request,
+      blockParams(blockId, sigOf(blockId))
+    )
+
+    expect(response.status).toBe(502)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({ redirect: 'manual' })
+  })
+
+  it('refuses a cover that declares it is over the size cap', async () => {
+    notion.pageRetrieve.mockResolvedValue(cover)
+    fetchMock.mockResolvedValue(
+      new Response(png, {
+        headers: { 'Content-Type': 'image/png', 'Content-Length': '99999999' }
+      })
+    )
+
+    const response = await getCover(
+      request,
+      blockParams(blockId, sigOf(blockId))
+    )
+
+    expect(response.status).toBe(502)
+  })
+
+  it('serves a non-image cover as a download, never inline', async () => {
+    notion.pageRetrieve.mockResolvedValue(cover)
+    fetchMock.mockResolvedValue(
+      new Response('<script>1</script>', {
+        headers: { 'Content-Type': 'text/html' }
+      })
+    )
+
+    const response = await getCover(
+      request,
+      blockParams(blockId, sigOf(blockId))
+    )
+
+    expect(response.headers.get('Content-Type')).toBe(
+      'application/octet-stream'
+    )
+    expect(response.headers.get('Content-Disposition')).toBe('attachment')
   })
 })

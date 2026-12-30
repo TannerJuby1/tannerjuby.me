@@ -14,7 +14,7 @@
   transition: opacity 800ms ease;
 
   &[data-active='true'] {
-    opacity: 1;
+    opacity: var(--photo-opacity);
   }
 
   @media (prefers-reduced-motion: reduce) {

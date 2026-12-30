@@ -1,0 +1,29 @@
+// Dark mode only: light mode keeps Mantine's outline chip. Mantine's own chip
+// rules have a specificity of 0,3,0, so these are one class higher. The
+// colours are theme variables (lib/theme/theme.ts, lib/theme/tokens.ts).
+:where([data-mantine-color-scheme='dark']) {
+  .root .label:not([data-disabled]) {
+    background-color: var(--filter-chip-bg);
+    border-color: transparent;
+    color: var(--filter-chip-color);
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--filter-chip-hover);
+      }
+    }
+  }
+
+  .root .label:not([data-disabled])[data-checked] {
+    --chip-icon-color: var(--filter-chip-selected-color);
+
+    background-color: var(--filter-chip-selected-bg);
+    color: var(--filter-chip-selected-color);
+
+    @media (hover: hover) {
+      &:hover {
+        background-color: var(--filter-chip-selected-bg);
+      }
+    }
+  }
+}

@@ -19,7 +19,7 @@ export function SiteShell({
   linkedinUrl
 }: SiteShellProps) {
   return (
-    <Stack gap={0} mih='100dvh'>
+    <Stack gap={0} mih='100dvh' className={classes.shell}>
       <Anchor href='#main' className={classes.skip}>
         Skip to content
       </Anchor>

@@ -120,10 +120,26 @@ describe('RecipeIngredients', () => {
     expect(items()[0]).not.toHaveTextContent(/^or /)
   })
 
-  it('accents only scaled quantities, and only once the recipe is scaled', async () => {
+  it('accents every quantity in bold at 1x, and the to-taste line stays plain', () => {
     renderIngredients()
-    expect(document.querySelectorAll('[data-accent]')).toHaveLength(0)
 
+    const accented = Array.from(document.querySelectorAll('[data-accent]'))
+
+    expect(accented.map((node) => node.textContent)).toEqual([
+      '8 tbsp',
+      '2 large',
+      '2 tbsp',
+      '1'
+    ])
+    expect(accented[0]).toHaveStyle({ fontWeight: '700' })
+    expect((accented[0] as HTMLElement).style.color).toBe(
+      'var(--mantine-color-mint-text)'
+    )
+    expect(screen.queryByText(/Scaled to/)).not.toBeInTheDocument()
+  })
+
+  it('keeps the quantities accented at 2x, with the scaled amounts', async () => {
+    renderIngredients()
     await userEvent.click(screen.getByText('2x'))
 
     const accented = Array.from(document.querySelectorAll('[data-accent]')).map(
@@ -162,5 +178,20 @@ describe('RecipeIngredients', () => {
     expect(screen.getByText('cook mode slot')).toBeVisible()
     expect(screen.getByText('facts slot')).toBeVisible()
     expect(screen.getByText('The instructions.')).toBeVisible()
+  })
+
+  it('sticks the yield bar below the site header, not at the very top', () => {
+    renderIngredients()
+
+    const bar = screen
+      .getByText('Yield')
+      .closest<HTMLElement>('[style*="sticky"]')!
+
+    expect(bar.style.position).toBe('sticky')
+    expect(bar.style.top).toBe('var(--site-header-height, 0px)')
+    // above the header's fade (the header is z-index 100, see
+    // SiteHeader.module.scss) so the bar stays crisp, below Mantine's drawer (200)
+    expect(Number(bar.style.zIndex)).toBeGreaterThan(100)
+    expect(Number(bar.style.zIndex)).toBeLessThan(200)
   })
 })

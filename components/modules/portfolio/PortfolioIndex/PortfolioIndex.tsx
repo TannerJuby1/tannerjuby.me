@@ -21,6 +21,8 @@ import {
   writeFilters,
   type PortfolioFilters
 } from '../../../../lib/portfolio/portfolio'
+import { FilterChip } from '../../../shared/primitives/FilterChip'
+import { FilterRow } from '../../../shared/primitives/FilterRow'
 import { ProjectCard, type ProjectCardItem } from '../ProjectCard'
 
 export type PortfolioIndexItem = ProjectCardItem & { id: string }
@@ -104,13 +106,12 @@ function FilterableProjects({ items }: { items: PortfolioIndexItem[] }) {
   return (
     <Stack gap='lg'>
       <Stack gap='sm'>
-        <Group align='flex-end' grow preventGrowOverflow={false}>
+        <FilterRow>
           <TextInput
             type='search'
             label='Search projects'
             placeholder='Title, tag, summary…'
             maxLength={maxQueryLength}
-            miw={240}
             value={query}
             onChange={(event) => search(event.currentTarget.value)}
           />
@@ -124,9 +125,8 @@ function FilterableProjects({ items }: { items: PortfolioIndexItem[] }) {
             searchable
             clearable
             hidePickedOptions
-            miw={240}
           />
-        </Group>
+        </FilterRow>
         <Chip.Group
           multiple
           value={filters.types}
@@ -134,18 +134,22 @@ function FilterableProjects({ items }: { items: PortfolioIndexItem[] }) {
         >
           <Group gap='xs' role='group' aria-label='Filter by type'>
             {types.map((type) => (
-              <Chip key={type} value={type} variant='outline'>
+              <FilterChip key={type} value={type}>
                 {type}
-              </Chip>
+              </FilterChip>
             ))}
           </Group>
         </Chip.Group>
         <Group justify='space-between' mih={36}>
-          <Text role='status' aria-live='polite' c='dimmed'>
+          <Text
+            role='status'
+            aria-live='polite'
+            c={active ? 'ember' : 'dimmed'}
+          >
             {visible.length} of {items.length} projects
           </Text>
           {active && visible.length > 0 && (
-            <Button variant='subtle' onClick={clear}>
+            <Button variant='outline' color='ember' onClick={clear}>
               Clear filters
             </Button>
           )}
@@ -157,7 +161,7 @@ function FilterableProjects({ items }: { items: PortfolioIndexItem[] }) {
       ) : visible.length === 0 ? (
         <Stack gap='xs' align='flex-start'>
           <Text>Nothing matches.</Text>
-          <Button variant='light' onClick={clear}>
+          <Button variant='outline' color='ember' onClick={clear}>
             Clear filters
           </Button>
         </Stack>

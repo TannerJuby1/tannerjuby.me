@@ -4,6 +4,7 @@ import {
   Button,
   Chip,
   Group,
+  MultiSelect,
   SimpleGrid,
   Stack,
   Text,
@@ -17,9 +18,12 @@ import {
   filterRecipes,
   readFilters,
   tagCounts,
+  typeCounts,
   writeFilters,
   type CookbookFilters
 } from '../../../../lib/cookbook/cookbook'
+import { FilterChip } from '../../../shared/primitives/FilterChip'
+import { FilterRow } from '../../../shared/primitives/FilterRow'
 import { RecipeCard, type RecipeCardItem } from '../RecipeCard'
 
 const maxQueryLength = 100
@@ -40,11 +44,20 @@ function FilterableRecipes({ items }: { items: RecipeCardItem[] }) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
+  const types = useMemo(() => typeCounts(items), [items])
   const counts = useMemo(() => tagCounts(items), [items])
-  const filters = readFilters(
-    searchParams,
-    counts.map(({ tag }) => tag)
+  const tagOptions = useMemo(
+    () =>
+      counts.map(({ tag, count }) => ({
+        value: tag,
+        label: `${tag} (${count})`
+      })),
+    [counts]
   )
+  const filters = readFilters(searchParams, {
+    types: types.map(({ type }) => type),
+    tags: counts.map(({ tag }) => tag)
+  })
 
   // The box shows what was typed at once; the URL catches up. `written` holds
   // the values sent to the URL and not yet seen back, so a lagging URL does not
@@ -65,7 +78,8 @@ function FilterableRecipes({ items }: { items: RecipeCardItem[] }) {
 
   const current: CookbookFilters = { ...filters, q: query }
   const visible = filterRecipes(items, current)
-  const active = query.trim() !== '' || filters.tags.length > 0
+  const active =
+    query.trim() !== '' || filters.types.length > 0 || filters.tags.length > 0
 
   function go(next: CookbookFilters, mode: 'push' | 'replace') {
     const search = writeFilters(next)
@@ -82,39 +96,56 @@ function FilterableRecipes({ items }: { items: RecipeCardItem[] }) {
 
   function clear() {
     setQuery('')
-    go({ q: '', tags: [] }, 'push')
+    go({ q: '', types: [], tags: [] }, 'push')
   }
 
   return (
     <Stack gap='lg'>
       <Stack gap='sm'>
-        <TextInput
-          type='search'
-          label='Search recipes'
-          placeholder='Recipes, ingredients, tags…'
-          maxLength={maxQueryLength}
-          value={query}
-          onChange={(event) => search(event.currentTarget.value)}
-        />
+        <FilterRow>
+          <TextInput
+            type='search'
+            label='Search recipes'
+            placeholder='Recipes, ingredients, tags…'
+            maxLength={maxQueryLength}
+            value={query}
+            onChange={(event) => search(event.currentTarget.value)}
+          />
+          <MultiSelect
+            label='Tags'
+            placeholder={filters.tags.length ? undefined : 'Pick tags'}
+            data={tagOptions}
+            value={filters.tags}
+            onChange={(tags) => go({ ...current, tags }, 'push')}
+            nothingFoundMessage='No such tag'
+            searchable
+            clearable
+            hidePickedOptions
+          />
+        </FilterRow>
         <Chip.Group
           multiple
-          value={filters.tags}
-          onChange={(tags) => go({ ...current, tags }, 'push')}
+          value={filters.types}
+          onChange={(selected) => go({ ...current, types: selected }, 'push')}
         >
-          <Group gap='xs' role='group' aria-label='Filter by tag'>
-            {counts.map(({ tag, count }) => (
-              <Chip key={tag} value={tag} variant='outline'>
-                {`${tag} (${count})`}
-              </Chip>
+          <Group gap='xs' role='group' aria-label='Filter by type'>
+            {types.map(({ type }) => (
+              <FilterChip key={type} value={type}>
+                {type}
+              </FilterChip>
             ))}
           </Group>
         </Chip.Group>
         <Group justify='space-between' mih={36}>
-          <Text role='status' aria-live='polite' c='dimmed'>
+          <Text
+            role='status'
+            aria-live='polite'
+            c={active ? 'ember' : 'dimmed'}
+          >
             {visible.length} of {items.length} recipes
           </Text>
           {active && visible.length > 0 && (
-            <Button variant='subtle' onClick={clear}>
+            <Button variant='outline' color='ember' onClick={clear}>
               Clear filters
             </Button>
           )}
@@ -126,7 +157,7 @@ function FilterableRecipes({ items }: { items: RecipeCardItem[] }) {
       ) : visible.length === 0 ? (
         <Stack gap='xs' align='flex-start'>
           <Text>Nothing matches.</Text>
-          <Button variant='light' onClick={clear}>
+          <Button variant='outline' color='ember' onClick={clear}>
             Clear filters
           </Button>
         </Stack>

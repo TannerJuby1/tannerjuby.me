@@ -10,7 +10,9 @@ const recipe = (id: string, overrides: Partial<Recipe> = {}): Recipe => ({
   slug: id,
   overview: '',
   tags: [],
+  types: [],
   yield: '',
+  hasCover: false,
   featured: false,
   dateAdded: '2026-01-01',
   lastEditedTime: '2026-01-01T00:00:00.000Z',
@@ -45,11 +47,12 @@ const recipes = [
     title: 'Jalapeño Popper Meatballs',
     slug: 'jalapeno-popper-meatballs',
     overview: 'Cheesy.',
-    tags: ['Dinner'],
+    tags: ['Beef'],
+    types: ['Dinner'],
     servings: 4,
     totalMinutes: 45,
     icon: '🌶️',
-    coverUrl: 'https://prod-files-secure.s3.us-west-2.amazonaws.com/x?X-Amz=1',
+    hasCover: true,
     sourceUrl: 'https://example.com/source'
   }),
   recipe('rec-bbb', { title: 'Plain Toast', slug: 'plain-toast' })
@@ -72,6 +75,7 @@ test('cards keep the order of the recipes and only the fields a card shows', () 
     ['jalapeno-popper-meatballs', 'plain-toast']
   )
   assert.deepEqual(Object.keys(cards[0]).sort(), [
+    'cover',
     'icon',
     'id',
     'overview',
@@ -80,11 +84,15 @@ test('cards keep the order of the recipes and only the fields a card shows', () 
     'slug',
     'tags',
     'title',
-    'totalMinutes'
+    'totalMinutes',
+    'types'
   ])
   assert.equal(cards[0].servings, 4)
   assert.equal(cards[0].totalMinutes, 45)
   assert.equal(cards[0].icon, '🌶️')
+  assert.deepEqual(cards[0].types, ['Dinner'])
+  assert.deepEqual(cards[0].tags, ['Beef'])
+  assert.ok(cards[0].searchText.includes('Dinner'))
 })
 
 test('the search text carries ingredient names and aliases of that recipe only', () => {
@@ -120,4 +128,13 @@ test('a recipe with no lines still gets a card', () => {
 
   assert.equal(cards.length, 1)
   assert.ok(cards[0].searchText.includes('rec-ccc'))
+})
+
+test('a card gets the cover path only for a recipe that has a cover', () => {
+  const cards = buildRecipeCards(recipes, lines, ingredients, (item) =>
+    item.hasCover ? `/media/page/${item.id}/sig` : undefined
+  )
+
+  assert.equal(cards[0].cover, '/media/page/rec-aaa/sig')
+  assert.equal(cards[1].cover, undefined)
 })

@@ -13,12 +13,16 @@ export interface Recipe {
   title: string
   slug: string
   overview: string
+  // meal kind (Dinner, Dessert, ...): the `Type` multi-select
+  types: string[]
   tags: string[]
   servings?: number
   yield: string
   totalMinutes?: number
   sourceUrl?: string
-  coverUrl?: string
+  // A Notion-hosted page cover exists. The signed URL is never kept: pages use
+  // the stable `/media/page/...` path (see media.ts).
+  hasCover: boolean
   icon?: string
   featured: boolean
   // `Date added` when set, otherwise the page creation date (YYYY-MM-DD).
@@ -36,6 +40,7 @@ export interface PortfolioItem {
   project: string
   projectUrl?: string
   summary: string
+  hasCover: boolean
   featured: boolean
   dateAdded: string
   lastEditedTime: string

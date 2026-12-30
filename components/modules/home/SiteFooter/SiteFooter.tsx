@@ -1,4 +1,7 @@
-import { Anchor, Box, Container, Group, Text } from '@mantine/core'
+import { Anchor, Box, Group, Text } from '@mantine/core'
+
+import { PageContainer } from '../../../shared/primitives/PageContainer'
+import { LinkAnchor } from '../../../shared/primitives/LinkAnchor'
 
 type SiteFooterProps = {
   year: number
@@ -9,7 +12,7 @@ type SiteFooterProps = {
 export function SiteFooter({ year, githubUrl, linkedinUrl }: SiteFooterProps) {
   return (
     <Box component='footer' py='xl'>
-      <Container size='lg'>
+      <PageContainer>
         <Group justify='space-between'>
           <Text size='sm' c='dimmed'>
             © {year} Tanner Juby
@@ -35,13 +38,13 @@ export function SiteFooter({ year, githubUrl, linkedinUrl }: SiteFooterProps) {
                 LinkedIn
               </Anchor>
             )}
-            {/* a feed route, not a page: a plain anchor avoids a client-side navigation to XML */}
-            <Anchor href='/feed' size='sm'>
+            {/* the page that explains RSS; the feed itself is at /feed */}
+            <LinkAnchor href='/subscribe' size='sm'>
               RSS
-            </Anchor>
+            </LinkAnchor>
           </Group>
         </Group>
-      </Container>
+      </PageContainer>
     </Box>
   )
 }

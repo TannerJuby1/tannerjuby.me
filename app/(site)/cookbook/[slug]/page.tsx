@@ -1,15 +1,17 @@
-import { Container } from '@mantine/core'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { BlockRenderer } from '@/components/modules/blocks/BlockRenderer'
 import { RecipePage } from '@/components/modules/recipe/RecipePage'
+import { PageContainer } from '@/components/shared/primitives/PageContainer'
+import { TopoBackground } from '@/components/shared/primitives/TopoBackground'
 import {
   getIngredients,
   getRecipeBody,
   getRecipeLines,
   getRecipes
 } from '@/lib/notion/data'
+import { coverSrc } from '@/lib/notion/media'
 import {
   groupLines,
   indexIngredients,
@@ -68,12 +70,16 @@ export default async function CookbookRecipePage({ params }: RecipePageProps) {
   )
 
   return (
-    <Container size='lg' py='xl'>
+    <PageContainer py='xl'>
+      <TopoBackground page='recipe' />
       <RecipePage
         recipe={{
+          slug: recipe.slug,
           title: recipe.title,
           overview: recipe.overview,
           icon: recipe.icon,
+          cover: coverSrc(recipe),
+          types: recipe.types,
           tags: recipe.tags,
           servings: recipe.servings,
           totalMinutes: recipe.totalMinutes,
@@ -83,6 +89,6 @@ export default async function CookbookRecipePage({ params }: RecipePageProps) {
       >
         <BlockRenderer blocks={blocks} />
       </RecipePage>
-    </Container>
+    </PageContainer>
   )
 }

@@ -272,4 +272,36 @@ describe('BlockRenderer', () => {
     expect(warn).toHaveBeenCalledTimes(1)
     expect(warn.mock.calls[0]?.join(' ')).toContain('quote')
   })
+
+  it('gives every heading a unique, stable id, repeats numbered, columns included', () => {
+    render(
+      <BlockRenderer
+        blocks={[
+          { type: 'heading', level: 1, runs: [{ text: 'Overview' }] },
+          { type: 'heading', level: 2, runs: [{ text: 'Overview' }] },
+          {
+            type: 'columns',
+            columns: [
+              {
+                ratio: 1,
+                blocks: [
+                  { type: 'heading', level: 2, runs: [{ text: 'In a column' }] }
+                ]
+              }
+            ]
+          },
+          { type: 'heading', level: 3, runs: [{ text: 'Main' }] }
+        ]}
+      />
+    )
+
+    expect(
+      screen.getAllByRole('heading').map((h) => [h.tagName, h.id])
+    ).toEqual([
+      ['H2', 'overview'],
+      ['H3', 'overview-2'],
+      ['H3', 'in-a-column'],
+      ['H4', 'main-2']
+    ])
+  })
 })

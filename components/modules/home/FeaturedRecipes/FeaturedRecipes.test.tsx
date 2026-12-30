@@ -9,10 +9,29 @@ const items = [
     slug: 'barbacoa',
     title: 'Barbacoa',
     overview: 'Slow and smoky.',
+    types: ['Dinner'],
     tags: ['Beef']
   },
-  { id: '2', slug: 'beef-roll', title: 'Beef Roll', overview: '', tags: [] }
+  {
+    id: '2',
+    slug: 'beef-roll',
+    title: 'Beef Roll',
+    overview: '',
+    types: [],
+    tags: []
+  }
 ]
+
+// A light-variant badge draws its fill and text from these Mantine variables;
+// the theme's resolver gives them the visible dark-mode values.
+function badgeColors(name: string) {
+  const badge = screen.getByText(name).closest<HTMLElement>('[data-variant]')!
+
+  return {
+    variant: badge.dataset.variant,
+    fill: badge.style.getPropertyValue('--badge-bg')
+  }
+}
 
 describe('FeaturedRecipes', () => {
   it('links each recipe to its page and links to the cookbook', () => {
@@ -40,5 +59,32 @@ describe('FeaturedRecipes', () => {
     render(<FeaturedRecipes items={[]} />)
 
     expect(screen.queryByRole('heading')).not.toBeInTheDocument()
+  })
+
+  it('shows the type as a cyan chip and tags as green chips', () => {
+    render(<FeaturedRecipes items={items} />)
+
+    expect(badgeColors('Dinner')).toEqual({
+      variant: 'light',
+      fill: 'var(--mantine-color-cyan-light)'
+    })
+    expect(badgeColors('Beef')).toEqual({
+      variant: 'light',
+      fill: 'var(--mantine-color-mint-light)'
+    })
+  })
+
+  it('shows each card with its topic emoji, or its cover photo', () => {
+    const { container } = render(
+      <FeaturedRecipes
+        items={[
+          { ...items[0]!, types: [], tags: ['Beef'] },
+          { ...items[1]!, cover: '/media/page/2/sig' }
+        ]}
+      />
+    )
+
+    expect(screen.getByText('🥩')).toHaveAttribute('aria-hidden', 'true')
+    expect(container.querySelectorAll('img')).toHaveLength(1)
   })
 })

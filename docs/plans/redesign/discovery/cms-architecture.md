@@ -25,7 +25,7 @@ All databases are full-page, not inline. Featured is a checkbox, not a database.
 
 ## Consequences
 - Slugs come from `Slug` or the normalized title, exactly as the old renderer did, so all URLs are preserved; a test pins this.
-- Old pages stay untouched until the owner retires them after cutover; `Legacy ID` columns support re-runnable migration and are removed in step 15.
+- Old pages stay untouched until the owner retires them after cutover; `Legacy ID` columns support re-runnable migration and are removed in step 16.
 - Consolidating "Tanner Juby" under the CMS page is replaced by retiring it after cutover.
 - Data source ids are in `site.config.ts`; database ids are not needed by the code.
 

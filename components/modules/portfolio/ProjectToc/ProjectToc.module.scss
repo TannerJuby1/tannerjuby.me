@@ -1,0 +1,29 @@
+// Sticky below the site header, with a rule on its left, like the project mockup.
+.toc {
+  position: sticky;
+  top: calc(var(--site-header-height) + var(--mantine-spacing-lg));
+  align-self: start;
+  padding-left: var(--mantine-spacing-lg);
+  border-left: 1px solid var(--mantine-color-default-border);
+}
+
+.list {
+  gap: 2px;
+}
+
+// Muted links; the one being read takes the accent colour.
+.control {
+  color: var(--mantine-color-dimmed);
+  text-decoration: none;
+  padding-inline: 0;
+  border-radius: var(--mantine-radius-sm);
+
+  &:hover {
+    color: var(--mantine-color-text);
+  }
+
+  &[data-active] {
+    color: var(--mantine-color-mint-text);
+    font-weight: 600;
+  }
+}

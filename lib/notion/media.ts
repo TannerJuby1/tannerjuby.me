@@ -45,6 +45,22 @@ export function mediaPath(blockId: string, token = getToken()): string {
   return `/media/block/${blockId}/${signMedia(blockId, token)}`
 }
 
+// A page cover is signed under its own label, so a block signature cannot open
+// a cover and the other way round (page and block ids share one id space).
+export const coverLabel = 'cover:'
+
+export function coverPath(pageId: string, token = getToken()): string {
+  return `/media/page/${pageId}/${signMedia(`${coverLabel}${pageId}`, token)}`
+}
+
+// A page that has a Notion-hosted cover, as the path its card or banner uses.
+export function coverSrc(page: {
+  id: string
+  hasCover: boolean
+}): string | undefined {
+  return page.hasCover ? coverPath(page.id) : undefined
+}
+
 type NotionReader = Pick<Client, 'blocks'>
 
 export interface MediaTarget {
@@ -91,6 +107,41 @@ export async function resolveBlockMedia(
   return {
     url: media.type === 'external' ? media.external.url : media.file.url
   }
+}
+
+// A Notion id, dashed or not: 32 hex digits. Anything else is not a page.
+const notionId =
+  /^[0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12}$/i
+
+// Checks the id's shape, then the signature, then reads the page once for a fresh signed URL. Only a
+// Notion-hosted (`file`) cover is served: an external cover is someone else's
+// server and is refused, like a missing one.
+export async function resolvePageCover(
+  client: Pick<Client, 'pages'>,
+  pageId: string,
+  signature: string,
+  token = getToken()
+): Promise<MediaTarget | undefined> {
+  if (
+    !notionId.test(pageId) ||
+    !verifyMedia(`${coverLabel}${pageId}`, signature, token)
+  ) {
+    return undefined
+  }
+
+  let page
+  try {
+    page = await client.pages.retrieve({ page_id: pageId })
+  } catch (err) {
+    if ((err as { code?: string }).code === 'object_not_found') {
+      return undefined
+    }
+    throw err
+  }
+
+  return 'cover' in page && page.cover?.type === 'file'
+    ? { url: page.cover.file.url }
+    : undefined
 }
 
 const digits = /^(0|[1-9]\d*)$/

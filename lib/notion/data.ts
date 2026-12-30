@@ -16,7 +16,7 @@ import {
   fetchSkillGroups
 } from './queries.ts'
 
-// Tags for on-demand revalidation (see docs/plans/redesign/master-plan.md, step 13).
+// Tags for on-demand revalidation (see docs/plans/redesign/master-plan.md, step 14).
 // `notion` covers everything; the others let a webhook refresh only what changed.
 export const notionTags = {
   all: 'notion',

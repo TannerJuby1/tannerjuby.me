@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+
 import { act } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -216,5 +218,19 @@ describe('HeroSlideshow', () => {
     expect(activeSlides()).toEqual(['Summit'])
     advance(1)
     expect(activeSlides()).toEqual(['Lake'])
+  })
+})
+
+describe('HeroSlideshow styles', () => {
+  it('shows the active slide at the shared photo opacity, from one variable', () => {
+    const scss = readFileSync(
+      'components/modules/home/HeroSlideshow/HeroSlideshow.module.scss',
+      'utf8'
+    )
+
+    expect(scss).toMatch(
+      /data-active='true'\]\s*\{[^}]*opacity:\s*var\(--photo-opacity\)/
+    )
+    expect(scss).not.toMatch(/opacity:\s*0\.\d+/)
   })
 })

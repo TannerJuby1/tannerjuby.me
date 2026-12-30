@@ -12,4 +12,25 @@ describe('LinkAnchor', () => {
       '/cookbook'
     )
   })
+
+  it('has no colour of its own by default, so it is the green link colour', () => {
+    render(<LinkAnchor href='/cookbook'>Full cookbook</LinkAnchor>)
+
+    expect(screen.getByRole('link').style.color).toBe('')
+  })
+
+  it.each([
+    ['secondary', 'ember'],
+    ['link', 'cyan']
+  ] as const)('the %s tone is %s text', (tone, color) => {
+    render(
+      <LinkAnchor href='/x' tone={tone}>
+        Go
+      </LinkAnchor>
+    )
+
+    expect(screen.getByRole('link', { name: 'Go' }).style.color).toBe(
+      `var(--mantine-color-${color}-text)`
+    )
+  })
 })

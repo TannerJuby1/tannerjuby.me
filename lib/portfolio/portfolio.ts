@@ -78,3 +78,17 @@ export function writeFilters({ q, types, tags }: PortfolioFilters): string {
 
   return params.toString()
 }
+
+// The table of contents counts a heading as the current one once it is within
+// this gap below the sticky header.
+export const tocGap = 24
+
+// The scroll spy's offset: the header's height (the CSS variable
+// `--site-header-height`, set once on the shell) plus the gap. Anything that is
+// not a positive pixel length, such as a missing variable, falls back to the
+// header's 76px so the spy still works.
+export function tocOffset(headerHeight: string): number {
+  const px = /^(\d+(?:\.\d+)?)px$/.exec(headerHeight.trim())
+
+  return (px ? Number(px[1]) : 76) + tocGap
+}

@@ -1,9 +1,19 @@
-import { Container, Stack, Text, Title } from '@mantine/core'
+import { Stack } from '@mantine/core'
 import type { Metadata } from 'next'
 
 import { CookbookIndex } from '@/components/modules/cookbook/CookbookIndex'
+import { TopoBackground } from '@/components/shared/primitives/TopoBackground'
+import { PageContainer } from '@/components/shared/primitives/PageContainer'
+import { PageHeader } from '@/components/shared/primitives/PageHeader'
 import { buildRecipeCards } from '@/lib/cookbook/cards'
 import { getIngredients, getRecipeLines, getRecipes } from '@/lib/notion/data'
+import { coverSrc } from '@/lib/notion/media'
+
+// the words on this page, in one place
+const copy = {
+  title: 'Ingredients and steps.',
+  subtitle: 'Forget the 20 minute essay. Just the recipe.'
+}
 
 export const metadata: Metadata = {
   title: 'Cookbook',
@@ -23,21 +33,14 @@ export default async function CookbookPage() {
   ])
 
   return (
-    <Container size='lg' py='xl'>
+    <PageContainer py='xl'>
+      <TopoBackground page='cookbook' />
       <Stack gap='lg'>
-        <Stack gap='xs'>
-          <Text size='sm' fw={600} tt='uppercase' c='cyan'>
-            Juby Cookbook
-          </Text>
-          <Title order={1} fz='clamp(36px, 5vw, 60px)'>
-            Ingredients and steps.
-          </Title>
-          <Text c='dimmed' fz='lg'>
-            Forget the 20 minute essay. Just the recipe.
-          </Text>
-        </Stack>
-        <CookbookIndex items={buildRecipeCards(recipes, lines, ingredients)} />
+        <PageHeader title={copy.title} subtitle={copy.subtitle} />
+        <CookbookIndex
+          items={buildRecipeCards(recipes, lines, ingredients, coverSrc)}
+        />
       </Stack>
-    </Container>
+    </PageContainer>
   )
 }

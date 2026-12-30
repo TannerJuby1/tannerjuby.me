@@ -1,14 +1,8 @@
-import {
-  Badge,
-  Container,
-  Group,
-  SimpleGrid,
-  Stack,
-  Text,
-  Title
-} from '@mantine/core'
+import { Badge, Group, SimpleGrid, Stack, Text, Title } from '@mantine/core'
 
 import { getProjectPath, portfolioIndexPath } from '../../../../lib/notion/slug'
+import { CardCover } from '../../../shared/primitives/CardCover'
+import { PageContainer } from '../../../shared/primitives/PageContainer'
 import { LinkAnchor } from '../../../shared/primitives/LinkAnchor'
 import { LinkCard } from '../../../shared/primitives/LinkCard'
 import { SectionHeading } from '../../../shared/primitives/SectionHeading'
@@ -19,6 +13,7 @@ export type FeaturedWorkItem = {
   title: string
   summary: string
   types: string[]
+  cover?: string
 }
 
 export function FeaturedWork({ items }: { items: FeaturedWorkItem[] }) {
@@ -27,7 +22,7 @@ export function FeaturedWork({ items }: { items: FeaturedWorkItem[] }) {
   }
 
   return (
-    <Container size='lg' py='xl' component='section'>
+    <PageContainer py='xl' component='section'>
       <Group justify='space-between' align='flex-end' mb='lg'>
         <SectionHeading>Selected work</SectionHeading>
         <LinkAnchor href={portfolioIndexPath} fw={600}>
@@ -38,6 +33,12 @@ export function FeaturedWork({ items }: { items: FeaturedWorkItem[] }) {
         {items.map((item) => (
           <LinkCard key={item.id} href={getProjectPath(item.slug)}>
             <Stack gap='xs'>
+              <CardCover
+                kind='project'
+                slug={item.slug}
+                title={item.title}
+                cover={item.cover}
+              />
               <Title order={3} fz='xl'>
                 {item.title}
               </Title>
@@ -45,7 +46,7 @@ export function FeaturedWork({ items }: { items: FeaturedWorkItem[] }) {
               {item.types.length > 0 && (
                 <Group gap='xs'>
                   {item.types.map((type) => (
-                    <Badge key={type} variant='light'>
+                    <Badge key={type} variant='light' color='cyan'>
                       {type}
                     </Badge>
                   ))}
@@ -55,6 +56,6 @@ export function FeaturedWork({ items }: { items: FeaturedWorkItem[] }) {
           </LinkCard>
         ))}
       </SimpleGrid>
-    </Container>
+    </PageContainer>
   )
 }

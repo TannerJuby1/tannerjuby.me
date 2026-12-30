@@ -59,17 +59,103 @@ test('recipe maps title, overview, tags, emoji icon and cover', () => {
     title: '⭐️ Sourdough Bread',
     slug: 'sourdough-bread',
     overview: 'Crusty',
+    types: [],
     tags: ['Sourdough', 'Baking'],
     servings: undefined,
     yield: '',
     totalMinutes: undefined,
     sourceUrl: undefined,
-    coverUrl: 'https://example.com/c.jpg',
+    hasCover: false,
     icon: '🍞',
     featured: false,
     dateAdded: '2026-01-02',
     lastEditedTime: '2026-03-04T00:00:00.000Z'
   })
+})
+
+const notionFile = {
+  type: 'file',
+  file: {
+    url: 'https://prod-files-secure.s3.us-west-2.amazonaws.com/x.jpg?X-Amz-Signature=1',
+    expiry_time: '2026-12-29T00:00:00.000Z'
+  }
+}
+
+test('only a Notion-hosted cover counts: the card never holds the signed URL', () => {
+  const props = { Name: { type: 'title', title: rich('Pie') } }
+  const withCover = mapRecipe(page(props, { cover: notionFile }))
+
+  assert.equal(withCover.hasCover, true)
+  assert.ok(!JSON.stringify(withCover).includes('X-Amz'))
+  assert.ok(!JSON.stringify(withCover).includes('amazonaws'))
+  assert.equal(mapRecipe(page(props)).hasCover, false)
+  assert.equal(
+    mapRecipe(
+      page(props, {
+        cover: { type: 'external', external: { url: 'https://x.test/c.jpg' } }
+      })
+    ).hasCover,
+    false
+  )
+})
+
+test('a portfolio item reads its cover the same way', () => {
+  const props = { Name: { type: 'title', title: rich('Atomic') } }
+
+  assert.equal(
+    mapPortfolioItem(page(props, { cover: notionFile })).hasCover,
+    true
+  )
+  assert.equal(mapPortfolioItem(page(props)).hasCover, false)
+  assert.ok(
+    !JSON.stringify(
+      mapPortfolioItem(page(props, { cover: notionFile }))
+    ).includes('amazonaws')
+  )
+})
+
+test('a recipe reads its Type multi-select, and a missing Type is empty', () => {
+  const name = { Name: { type: 'title', title: rich('Pie') } }
+  const typed = mapRecipe(
+    page({
+      ...name,
+      Type: {
+        type: 'multi_select',
+        multi_select: [{ name: 'Dessert' }, { name: 'Breakfast' }]
+      }
+    })
+  )
+
+  assert.deepEqual(typed.types, ['Dessert', 'Breakfast'])
+  assert.deepEqual(mapRecipe(page(name)).types, [])
+})
+
+test('a Type property of the wrong kind reads as empty instead of throwing', () => {
+  const name = { Name: { type: 'title', title: rich('Pie') } }
+
+  for (const wrong of [
+    { type: 'select', select: { name: 'Dinner' } },
+    { type: 'rich_text', rich_text: rich('Dinner') },
+    { type: 'title', title: rich('Dinner') },
+    { type: 'checkbox', checkbox: true },
+    { type: 'multi_select', multi_select: [] }
+  ]) {
+    assert.deepEqual(mapRecipe(page({ ...name, Type: wrong })).types, [])
+  }
+})
+
+test('a Type option outside the fixed list is kept as is, never dropped', () => {
+  const recipe = mapRecipe(
+    page({
+      Name: { type: 'title', title: rich('Pie') },
+      Type: {
+        type: 'multi_select',
+        multi_select: [{ name: 'Brunch' }, { name: 'Dinner' }]
+      }
+    })
+  )
+
+  assert.deepEqual(recipe.types, ['Brunch', 'Dinner'])
 })
 
 test('a Slug property overrides the title-derived slug', () => {

@@ -9,8 +9,10 @@ skip: []
 # MasterPlan: redesign
 Status: in progress
 
+> Renumbered 2026-12-29: step 13 (visual polish) was inserted, so the content pipeline is now step 14, the cutover step 15 and the clean-up step 16. Step plans, logs and commit messages written before this date use the old numbers (13, 14, 15).
+
 ## Summary
-Redesign tannerjuby.me with the approved Topo Dark look on a private, structured Notion CMS read through the official API, with webhook-fresh pages, cookbook search and filters, ingredient scaling and a cook mode. This is epic-sized (15 steps). It is kept as one plan because `/sdlc-plan-epic` does not exist; the phases below are where it would split into stories.
+Redesign tannerjuby.me with the approved Topo Dark look on a private, structured Notion CMS read through the official API, with webhook-fresh pages, cookbook search and filters, ingredient scaling and a cook mode. This is epic-sized (16 steps). It is kept as one plan because `/sdlc-plan-epic` does not exist; the phases below are where it would split into stories.
 
 ## Goals and non-negotiables
 - Notion stays the CMS; a new row in Recipes or Portfolio Items is a new page; no per-visit Notion calls; official API only.
@@ -62,16 +64,21 @@ Marks: ☐ not planned yet · 📝 step plan approved (ready to build) · ✅ do
     - Change: ingredient sections, 1x/1.5x/2x/3x control, cook mode with Wake Lock and indicator, source link and times.
     - Verify: scaling already tested; wake lock re-acquire logic tested; real-device check that the screen stays awake.
 
+### Phase B2: visual polish (inserted 2026-12-29 at the developer's request, after the page slices)
+13. ✅ **Visual polish**  (requirements: R1, R2, R16)
+    - Change: light-mode hero text contrast; visible chips in dark mode; orange as the secondary and blue as the tertiary accent; subtle topographic contour lines in page and card backgrounds; a readable RSS feed (and correct domain); page covers and emoji icons on recipe and project cards and headers (migrated from the old pages, with a topic-emoji and topo-pattern fallback). Options and decisions: `steps/13-visual-polish.md` and `docs/design/step13-options.html`.
+    - Verify: contrast ratios measured; browser check in light and dark on mobile and desktop; no new console errors; every cover served through the stable image path with no EXIF; the feed validates and renders in a browser.
+
 ### Phase C: delivery
-13. ☐ **Content pipeline**  (requirements: R5, R6)
+14. ☐ **Content pipeline**  (requirements: R5, R6)
     - Change: signed webhook route, tag revalidation with `expire: 0`, manual secret route, 1 h fallback; CI runs `pnpm test` and `pnpm build` on pull requests.
     - Verify: signature tests; on a preview, add a test recipe in Notion and see it within about a minute with no redeploy; confirm Free-plan webhook delivery.
 
 ### Phase D: cutover and contract
-14. ☐ **Re-sync, parity audit, cutover**  (requirements: R4, R15, R16)
+15. ☐ **Re-sync, parity audit, cutover**  (requirements: R4, R15, R16)
     - Change: re-sync edits made to old pages since the first migration (delete and recreate lines per recipe); sitemap, feed, OG and metadata from the databases; deploy; remove react-notion-x and the unofficial client and legacy routes; root slug URLs answer with a permanent redirect to their nested URLs (`/portfolio/<slug>`, and for recipes `/cookbook/<slug>`).
     - Verify: all 63 baseline paths resolve against the preview and production; `pnpm build` is faster than the 7.7 min baseline; no `notion-client` import remains.
-15. ☐ **Contract and clean-up**  (requirements: R15)  [mechanical]
+16. ☐ **Contract and clean-up**  (requirements: R15)  [mechanical]
     - Change: owner retires the old public Notion tree (after confirming production); drop `Legacy ID` columns; delete `scripts/content-migration/`, baseline screenshots and unused files; update readme, `.env.example` and `AGENTS.md`.
     - Verify: site still serves every path; `pnpm test` and `pnpm build` pass; no references to removed code.
 

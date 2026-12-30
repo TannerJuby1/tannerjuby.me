@@ -29,6 +29,7 @@ function Run({ run }: { run: RichRun }) {
         href={run.href}
         target='_blank'
         rel='noopener noreferrer'
+        c='cyan'
         inherit
         {...format}
       >

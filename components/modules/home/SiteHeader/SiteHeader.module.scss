@@ -1,0 +1,20 @@
+// Stays at the top while the page scrolls. Its background is the page colour, so
+// whatever scrolls under it is hidden, and a gradient into transparent just
+// below it lets that content fade out instead of being cut off. Above the page
+// content, below Mantine's drawer and modals (200). The recipe page's sticky bar
+// (z-index 110) sits just below the header and above its fade.
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--mantine-color-body);
+}
+
+.header::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 28px;
+  pointer-events: none;
+  background: linear-gradient(var(--mantine-color-body), transparent);
+}

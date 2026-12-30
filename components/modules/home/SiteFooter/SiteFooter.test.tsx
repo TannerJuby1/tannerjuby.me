@@ -22,9 +22,10 @@ describe('SiteFooter', () => {
       'href',
       'https://www.linkedin.com/in/someone'
     )
+    // the link explains RSS (the feed itself is at /feed)
     expect(screen.getByRole('link', { name: 'RSS' })).toHaveAttribute(
       'href',
-      '/feed'
+      '/subscribe'
     )
   })
 

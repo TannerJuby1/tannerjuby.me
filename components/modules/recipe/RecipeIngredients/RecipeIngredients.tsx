@@ -62,7 +62,11 @@ export function RecipeIngredients({
       </Group>
       <Box
         pos='sticky'
-        top={0}
+        // below the sticky site header (its height is set on the shell)
+        top='var(--site-header-height, 0px)'
+        // just above the header (z-index 100) so the header's fade does not wash
+        // the bar out; it sits below the header, so they never overlap
+        style={{ zIndex: 110 }}
         bg='var(--mantine-color-body)'
         py='sm'
         bd='1px solid var(--mantine-color-default-border)'
@@ -101,7 +105,8 @@ export function RecipeIngredients({
               )}
               <List listStyleType='none' spacing='xs'>
                 {section.lines.map((line, lineIndex) => {
-                  const accented = factor !== 1 && line.scaled && line.lead
+                  // every line with an amount stands out, at 1x as well as scaled
+                  const accented = line.scaled && line.lead
 
                   return (
                     <List.Item key={lineIndex}>

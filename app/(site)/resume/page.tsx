@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 
 import { ResumePage } from '@/components/modules/resume/ResumePage'
+import { TopoBackground } from '@/components/shared/primitives/TopoBackground'
 import { author } from '@/lib/config'
 import {
   getResumeEntries,
@@ -32,24 +33,27 @@ export default async function ResumeRoute() {
   )
 
   return (
-    <ResumePage
-      name={author}
-      title={settings.title}
-      summary={settings.summary}
-      phone={settings.phone}
-      email={settings.email}
-      github={settings.github}
-      linkedin={settings.linkedin}
-      pdfUrl={settings.resumePdf}
-      avatar={
-        settings.avatar && {
-          src: '/media/site/avatar',
-          alt: `Portrait of ${author}`
+    <>
+      <TopoBackground page='resume' />
+      <ResumePage
+        name={author}
+        title={settings.title}
+        summary={settings.summary}
+        phone={settings.phone}
+        email={settings.email}
+        github={settings.github}
+        linkedin={settings.linkedin}
+        pdfUrl={settings.resumePdf}
+        avatar={
+          settings.avatar && {
+            src: '/media/site/avatar',
+            alt: `Portrait of ${author}`
+          }
         }
-      }
-      skillGroups={skillGroups}
-      work={withBodies}
-      education={education.map((entry) => ({ entry, blocks: [] }))}
-    />
+        skillGroups={skillGroups}
+        work={withBodies}
+        education={education.map((entry) => ({ entry, blocks: [] }))}
+      />
+    </>
   )
 }

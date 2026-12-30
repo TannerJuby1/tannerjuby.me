@@ -7,20 +7,25 @@ export type RecipeCardData = {
   slug: string
   title: string
   overview: string
+  types: string[]
   tags: string[]
   servings?: number
   totalMinutes?: number
   icon?: string
+  // the stable `/media/page/...` path, when the recipe has a Notion cover
+  cover?: string
   searchText: string
 }
 
 // The plain props the client index receives. Built on the server so the client
-// never sees ingredient ids, recipe lines, covers or source links: only the
-// text that search needs.
+// never sees ingredient ids, recipe lines or source links: only the text that
+// search needs, and a cover's stable path (built by the caller, never a signed
+// Notion URL).
 export function buildRecipeCards(
   recipes: Recipe[],
   lines: RecipeLine[],
-  ingredients: Ingredient[]
+  ingredients: Ingredient[],
+  coverOf: (recipe: Recipe) => string | undefined = () => undefined
 ): RecipeCardData[] {
   const byId = indexIngredients(ingredients)
 
@@ -34,10 +39,12 @@ export function buildRecipeCards(
       slug: recipe.slug,
       title: recipe.title,
       overview: recipe.overview,
+      types: recipe.types,
       tags: recipe.tags,
       servings: recipe.servings,
       totalMinutes: recipe.totalMinutes,
       icon: recipe.icon,
+      cover: coverOf(recipe),
       searchText: buildSearchText(recipe, names)
     }
   })

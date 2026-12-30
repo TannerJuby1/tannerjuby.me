@@ -28,7 +28,7 @@ export function BookmarkBlock({ url, caption }: BookmarkBlockProps) {
       radius='md'
       padding='md'
     >
-      <Text fw={500}>
+      <Text fw={500} c='cyan'>
         {caption.length > 0 ? <RichText runs={caption} /> : url}
       </Text>
       <Text size='sm' c='dimmed'>

@@ -244,4 +244,51 @@ describe('PortfolioIndex', () => {
     expect(screen.getByRole('status')).toHaveTextContent('0 of 0 projects')
     expect(screen.getByText('No projects yet.')).toBeVisible()
   })
+
+  it('shows the count and the clear button in orange once a filter is active', async () => {
+    const user = userEvent.setup()
+    render(<PortfolioIndex items={items} />)
+
+    expect(screen.getByRole('status').style.color).toBe(
+      'var(--mantine-color-dimmed)'
+    )
+
+    await user.click(screen.getByRole('checkbox', { name: 'My Projects' }))
+
+    expect(screen.getByRole('status').style.color).toBe(
+      'var(--mantine-color-ember-text)'
+    )
+    expect(
+      screen
+        .getByRole('button', { name: 'Clear filters' })
+        .style.getPropertyValue('--button-color')
+    ).toBe('var(--mantine-color-ember-outline)')
+  })
+
+  it('keeps the search box and the tags picker in the same two grid cells after picking tags', async () => {
+    const user = userEvent.setup()
+    render(<PortfolioIndex items={items} />)
+
+    const cell = (role: 'combobox' | 'searchbox', name: string) =>
+      screen.getByRole(role, { name }).closest('.mantine-SimpleGrid-root > *')!
+    const grid = () => cell('combobox', 'Tags').parentElement!
+    // the cells are the two labelled controls; Mantine also puts a style element, the
+    // picker's (hidden) dropdown and its form input in the grid, none of them in the layout
+    const cells = () =>
+      [...grid().children].filter((c) =>
+        c.classList.contains('mantine-InputWrapper-root')
+      )
+
+    expect(grid()).toBe(cell('searchbox', 'Search projects').parentElement)
+    expect(cells()).toHaveLength(2)
+    const before = cells()
+
+    await user.click(screen.getByRole('combobox', { name: 'Tags' }))
+    await user.click(screen.getByRole('option', { name: 'React (2)' }))
+    await user.click(screen.getByRole('option', { name: 'Vite (1)' }))
+
+    expect(cells()).toHaveLength(2)
+    // the very same two cells, in the same order
+    expect(before.every((node, i) => cells()[i] === node)).toBe(true)
+  })
 })

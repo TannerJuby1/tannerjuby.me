@@ -99,12 +99,9 @@ export function isPublished(page: PageObjectResponse): boolean {
   return checkbox(page.properties.Published) !== false
 }
 
-const pageCoverUrl = (page: PageObjectResponse) =>
-  page.cover?.type === 'external'
-    ? page.cover.external.url
-    : page.cover?.type === 'file'
-      ? page.cover.file.url
-      : undefined
+// Only a Notion-hosted cover can be served (the cover route refuses external
+// ones), so only that counts. The signed URL itself is dropped here.
+const hasNotionCover = (page: PageObjectResponse) => page.cover?.type === 'file'
 
 const pageIcon = (page: PageObjectResponse) =>
   page.icon?.type === 'emoji' ? page.icon.emoji : undefined
@@ -117,12 +114,13 @@ export function mapRecipe(page: PageObjectResponse): Recipe {
     title,
     slug: getPageSlug(title, text(page.properties.Slug)),
     overview: text(page.properties.Overview),
+    types: tags(page.properties.Type),
     tags: tags(page.properties.Tags),
     servings: number(page.properties.Servings),
     yield: text(page.properties.Yield),
     totalMinutes: number(page.properties['Total time (min)']),
     sourceUrl: url(page.properties['Source URL']),
-    coverUrl: pageCoverUrl(page),
+    hasCover: hasNotionCover(page),
     icon: pageIcon(page),
     featured: checkbox(page.properties.Featured) ?? false,
     dateAdded: dateAdded(page),
@@ -143,6 +141,7 @@ export function mapPortfolioItem(page: PageObjectResponse): PortfolioItem {
     project: text(page.properties.Project),
     projectUrl: url(page.properties['Project URL']),
     summary: text(page.properties.Summary),
+    hasCover: hasNotionCover(page),
     featured: checkbox(page.properties.Featured) ?? false,
     dateAdded: dateAdded(page),
     lastEditedTime: page.last_edited_time

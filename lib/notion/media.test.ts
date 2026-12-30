@@ -2,9 +2,11 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 
 import {
+  coverPath,
   mediaPath,
   parseSiteTarget,
   resolveBlockMedia,
+  resolvePageCover,
   resolveSiteMedia,
   signMedia,
   verifyMedia
@@ -222,4 +224,135 @@ test('the site target shape is checked before any Notion read', () => {
   assert.deepEqual(parseSiteTarget(['hero', '12']), { kind: 'hero', index: 12 })
   assert.equal(parseSiteTarget(['hero', '../x']), undefined)
   assert.equal(parseSiteTarget(['hero', '1', 'extra']), undefined)
+})
+
+// ---- page covers: /media/page/<id>/<sig> ----
+
+test('coverPath builds the stable path, never contains the token, and is not a block signature', () => {
+  const path = coverPath(blockId, token)
+  const [, , , id, sig] = path.split('/')
+
+  assert.match(path, /^\/media\/page\/[0-9a-f-]+\/[0-9a-f]{64}$/)
+  assert.equal(id, blockId)
+  assert.ok(!path.includes(token))
+  // the block route's signature for the same id must not open a cover
+  assert.notEqual(sig, signMedia(blockId, token))
+})
+
+function fakePages(pages: Record<string, unknown>) {
+  const calls: string[] = []
+  const client = {
+    pages: {
+      retrieve: async ({ page_id }: { page_id: string }) => {
+        calls.push(page_id)
+        const found = pages[page_id]
+        if (!found) {
+          throw Object.assign(new Error('not found'), {
+            code: 'object_not_found'
+          })
+        }
+        return found
+      }
+    }
+  }
+  return { client: client as never, calls }
+}
+
+const coverSig = (id: string) => coverPath(id, token).split('/')[4]!
+
+test('a valid cover signature resolves a Notion-hosted cover to its fresh URL', async () => {
+  const { client, calls } = fakePages({
+    [blockId]: {
+      object: 'page',
+      cover: {
+        type: 'file',
+        file: { url: 'https://files.example/cover?sig=1' }
+      }
+    }
+  })
+
+  assert.deepEqual(
+    await resolvePageCover(client, blockId, coverSig(blockId), token),
+    { url: 'https://files.example/cover?sig=1' }
+  )
+  assert.deepEqual(calls, [blockId])
+})
+
+test('a bad cover signature, including a block signature, is rejected before any Notion call', async () => {
+  const { client, calls } = fakePages({
+    [blockId]: {
+      object: 'page',
+      cover: { type: 'file', file: { url: 'https://files.example/c' } }
+    }
+  })
+
+  assert.equal(
+    await resolvePageCover(client, blockId, 'deadbeef', token),
+    undefined
+  )
+  assert.equal(
+    await resolvePageCover(client, blockId, signMedia(blockId, token), token),
+    undefined
+  )
+  assert.equal(calls.length, 0)
+})
+
+const extId = '2a0e8a64111142228333444455556666'
+const noneId = '3b0e8a64-1111-4222-8333-444455556666'
+const goneId = '4c0e8a64-1111-4222-8333-444455556666'
+
+test('an external cover, no cover and an unknown page all give nothing', async () => {
+  const { client } = fakePages({
+    [extId]: {
+      object: 'page',
+      cover: { type: 'external', external: { url: 'https://x.test/c.jpg' } }
+    },
+    [noneId]: { object: 'page', cover: null }
+  })
+
+  assert.equal(
+    await resolvePageCover(client, extId, coverSig(extId), token),
+    undefined
+  )
+  assert.equal(
+    await resolvePageCover(client, noneId, coverSig(noneId), token),
+    undefined
+  )
+  assert.equal(
+    await resolvePageCover(client, goneId, coverSig(goneId), token),
+    undefined
+  )
+})
+
+test('a malformed page id is refused before the signature check and any Notion call, even when the signature is genuine', async () => {
+  const { client, calls } = fakePages({})
+
+  for (const id of [
+    'abc',
+    '',
+    '../secrets',
+    `${blockId}0`,
+    blockId.slice(0, -1),
+    blockId.replace('1f', 'zz'),
+    `${blockId}/x`,
+    '1f0e8a641111422283334444555566?',
+    ' 1f0e8a64-1111-4222-8333-444455556666'
+  ]) {
+    assert.equal(
+      await resolvePageCover(client, id, coverSig(id), token),
+      undefined,
+      id
+    )
+  }
+  assert.equal(calls.length, 0)
+})
+
+test('dashed and undashed 32-hex ids both pass the shape check', async () => {
+  const undashed = blockId.replaceAll('-', '')
+  const { client, calls } = fakePages({})
+
+  await resolvePageCover(client, blockId, coverSig(blockId), token)
+  await resolvePageCover(client, undashed, coverSig(undashed), token)
+
+  assert.deepEqual(calls, [blockId, undashed])
 })

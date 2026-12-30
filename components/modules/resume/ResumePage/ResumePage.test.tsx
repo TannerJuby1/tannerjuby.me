@@ -161,4 +161,15 @@ describe('ResumePage', () => {
     expect(screen.getByRole('img', { name: 'Portrait' })).toBeVisible()
     expect(screen.queryByText('TJ')).not.toBeInTheDocument()
   })
+
+  it('shows Download PDF as the orange secondary button', () => {
+    render(<ResumePage {...base} />)
+
+    const pdf = screen.getByRole('link', { name: 'Download PDF' })
+
+    expect(pdf).toHaveAttribute('data-variant', 'outline')
+    expect(pdf.style.getPropertyValue('--button-color')).toBe(
+      'var(--mantine-color-ember-outline)'
+    )
+  })
 })

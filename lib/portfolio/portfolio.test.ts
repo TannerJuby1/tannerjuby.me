@@ -6,6 +6,8 @@ import {
   findProject,
   readFilters,
   tagCounts,
+  tocGap,
+  tocOffset,
   writeFilters,
   type PortfolioFilters
 } from './portfolio.ts'
@@ -212,4 +214,19 @@ test('writeFilters writes only what is set, and round-trips through readFilters'
 
 test('writeFilters leaves out a blank search', () => {
   assert.equal(writeFilters({ ...none, q: '   ' }), '')
+})
+
+test('the table of contents offset is the header height plus a gap, read from --site-header-height', () => {
+  assert.equal(tocGap, 24)
+  assert.equal(tocOffset('76px'), 100)
+  assert.equal(tocOffset(' 80px '), 104)
+  assert.equal(tocOffset('64.5px'), 88.5)
+})
+
+test('the offset falls back to the 76px header when the variable is missing or not in pixels', () => {
+  assert.equal(tocOffset(''), 100)
+  assert.equal(tocOffset('   '), 100)
+  assert.equal(tocOffset('auto'), 100)
+  assert.equal(tocOffset('5rem'), 100)
+  assert.equal(tocOffset('-10px'), 100)
 })

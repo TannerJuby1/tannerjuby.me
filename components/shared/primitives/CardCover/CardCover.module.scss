@@ -1,0 +1,53 @@
+// The cover box: Mantine 9's AspectRatio no longer positions or clips its
+// child, so the box does it itself. Everything absolutely placed inside it
+// (photo, tile, contour pattern) is clipped here and never reaches the card.
+.frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--mantine-radius-sm);
+}
+
+.photo {
+  object-fit: cover;
+}
+
+// The four tile colours are theme variables (lib/theme/tokens.ts).
+.tile {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--tile-bg);
+  color: var(--tile-fg);
+
+  @for $i from 0 through 3 {
+    &[data-tone='#{$i}'] {
+      --tile-bg: var(--cover-#{$i}-bg);
+      --tile-fg: var(--cover-#{$i}-fg);
+    }
+  }
+}
+
+// Contour lines from this card's own tile file (160 x 90, the box's shape),
+// a little larger than the box so the offset picks a different part per card.
+.tile[data-topo-tile]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  opacity: 0.18;
+  transform: scaleX(var(--tile-flip));
+  -webkit-mask-image: var(--tile-image);
+  mask-image: var(--tile-image);
+  -webkit-mask-size: 110% auto;
+  mask-size: 110% auto;
+  -webkit-mask-position: var(--tile-x) var(--tile-y);
+  mask-position: var(--tile-x) var(--tile-y);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.glyph {
+  position: relative;
+}

@@ -5,7 +5,6 @@ import {
   Box,
   Burger,
   Button,
-  Container,
   Drawer,
   Group,
   Stack,
@@ -20,7 +19,9 @@ import {
   portfolioIndexPath,
   resumePath
 } from '../../../../lib/notion/slug'
+import { PageContainer } from '../../../shared/primitives/PageContainer'
 import { ThemeToggle } from '../../../shared/primitives/ThemeToggle'
+import classes from './SiteHeader.module.scss'
 
 const links = [
   { label: 'Portfolio', href: portfolioIndexPath },
@@ -36,8 +37,8 @@ export function SiteHeader() {
     pathname === href || pathname.startsWith(`${href}/`)
 
   return (
-    <Box component='header'>
-      <Container size='lg' h={76}>
+    <Box component='header' className={classes.header}>
+      <PageContainer h='var(--site-header-height, 76px)'>
         <Group h='100%' justify='space-between' wrap='nowrap'>
           <Anchor component={Link} href='/' underline='never' c='inherit'>
             <Group gap='sm' wrap='nowrap'>
@@ -89,7 +90,7 @@ export function SiteHeader() {
             />
           </Group>
         </Group>
-      </Container>
+      </PageContainer>
 
       <Drawer
         opened={opened}

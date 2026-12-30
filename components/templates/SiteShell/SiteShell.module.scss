@@ -14,6 +14,30 @@
   }
 }
 
+// The header's height, the one place it is set: the header uses it, and so do the
+// recipe page's sticky bar and the scroll margins below.
+.shell {
+  --site-header-height: 76px;
+
+  // the stacking context for TopoBackground's layers (z-index -1): behind the
+  // header, content and footer, in front of nothing else
+  isolation: isolate;
+}
+
+.main {
+  // the containing block of the hero layer
+  position: relative;
+  // the skip link's target lands below the sticky header
+  scroll-margin-top: var(--site-header-height);
+}
+
+// in-page anchors too
+.main :where([id]) {
+  scroll-margin-top: calc(
+    var(--site-header-height) + var(--mantine-spacing-md)
+  );
+}
+
 .main:focus {
   outline: none;
 }

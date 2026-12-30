@@ -5,11 +5,29 @@ import { Anchor, type AnchorProps } from '@mantine/core'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
-type LinkAnchorProps = AnchorProps & { href: string; children: ReactNode }
+// primary: the green link colour. secondary: orange. link: cyan.
+type Tone = 'primary' | 'secondary' | 'link'
 
-export function LinkAnchor({ href, children, ...props }: LinkAnchorProps) {
+const toneProps = {
+  primary: {},
+  secondary: { c: 'ember' },
+  link: { c: 'cyan' }
+} satisfies Record<Tone, AnchorProps>
+
+type LinkAnchorProps = AnchorProps & {
+  href: string
+  children: ReactNode
+  tone?: Tone
+}
+
+export function LinkAnchor({
+  href,
+  children,
+  tone = 'primary',
+  ...props
+}: LinkAnchorProps) {
   return (
-    <Anchor component={Link} href={href} {...props}>
+    <Anchor component={Link} href={href} {...toneProps[tone]} {...props}>
       {children}
     </Anchor>
   )

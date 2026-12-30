@@ -60,6 +60,7 @@ export async function fetchRecipes(
   const pages = await readPages(client, dataSourceId, [
     'Name',
     'Overview',
+    'Type',
     'Tags',
     'Servings',
     'Yield',

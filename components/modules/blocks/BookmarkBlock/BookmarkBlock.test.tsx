@@ -27,4 +27,17 @@ describe('BookmarkBlock', () => {
       screen.getByRole('link', { name: /example\.com\/post/ })
     ).toBeVisible()
   })
+
+  it('shows the caption in the cyan link colour', () => {
+    render(
+      <BookmarkBlock
+        url='https://www.example.com/posts/1'
+        caption={[{ text: 'Read the write-up' }]}
+      />
+    )
+
+    expect(screen.getByText('Read the write-up').style.color).toBe(
+      'var(--mantine-color-cyan-text)'
+    )
+  })
 })

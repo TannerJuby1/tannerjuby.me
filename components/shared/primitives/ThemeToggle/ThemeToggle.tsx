@@ -1,25 +1,19 @@
 'use client'
 
-import {
-  ActionIcon,
-  useComputedColorScheme,
-  useMantineColorScheme
-} from '@mantine/core'
+import { ActionIcon, useMantineColorScheme } from '@mantine/core'
 
 export function ThemeToggle() {
-  const { setColorScheme } = useMantineColorScheme()
-  const scheme = useComputedColorScheme('dark', {
-    getInitialValueInEffect: true
-  })
-  const next = scheme === 'dark' ? 'light' : 'dark'
+  const { toggleColorScheme } = useMantineColorScheme()
 
   return (
     <ActionIcon
       variant='default'
       size='lg'
       radius='xl'
-      aria-label={`Switch to ${next} theme`}
-      onClick={() => setColorScheme(next)}
+      // A fixed label: the server cannot know the stored scheme, so nothing in
+      // the first render may depend on it (a hydration mismatch otherwise).
+      aria-label='Toggle color theme'
+      onClick={toggleColorScheme}
     >
       {/* Mantine ships no icon set and this project has no icon library, so the
           icon is drawn here; a text glyph sat off-centre in the button. */}

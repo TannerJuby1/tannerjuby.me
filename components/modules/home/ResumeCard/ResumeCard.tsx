@@ -1,15 +1,8 @@
-import {
-  Badge,
-  Card,
-  Container,
-  Group,
-  Stack,
-  Text,
-  Title
-} from '@mantine/core'
+import { Badge, Card, Group, Stack, Text, Title } from '@mantine/core'
 
 import { resumePath } from '../../../../lib/notion/slug'
 import { LinkButton } from '../../../shared/primitives/LinkButton'
+import { PageContainer } from '../../../shared/primitives/PageContainer'
 import { SectionHeading } from '../../../shared/primitives/SectionHeading'
 
 type ResumeCardProps = {
@@ -20,7 +13,7 @@ type ResumeCardProps = {
 
 export function ResumeCard({ title, summary, openToWork }: ResumeCardProps) {
   return (
-    <Container size='lg' py='xl' component='section'>
+    <PageContainer py='xl' component='section'>
       <Card withBorder padding='xl'>
         <Stack gap='md' align='flex-start'>
           <Group gap='md'>
@@ -36,6 +29,6 @@ export function ResumeCard({ title, summary, openToWork }: ResumeCardProps) {
           <LinkButton href={resumePath}>View resume →</LinkButton>
         </Stack>
       </Card>
-    </Container>
+    </PageContainer>
   )
 }

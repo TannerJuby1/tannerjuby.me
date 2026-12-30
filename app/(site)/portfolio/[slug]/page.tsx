@@ -1,10 +1,13 @@
-import { Container } from '@mantine/core'
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { BlockRenderer } from '@/components/modules/blocks/BlockRenderer'
 import { ProjectDetail } from '@/components/modules/portfolio/ProjectDetail'
+import { PageContainer } from '@/components/shared/primitives/PageContainer'
+import { TopoBackground } from '@/components/shared/primitives/TopoBackground'
 import { getPortfolioBody, getPortfolioItems } from '@/lib/notion/data'
+import { collectHeadings } from '@/lib/notion/headings'
+import { coverSrc } from '@/lib/notion/media'
 import { findProject } from '@/lib/portfolio/portfolio'
 
 // One hour, like the cached Notion reads. A project added in Notion after the
@@ -47,10 +50,14 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   const blocks = await getPortfolioBody(item.id)
 
   return (
-    <Container size='md' py='xl'>
-      <ProjectDetail item={item}>
+    <PageContainer py='xl'>
+      <TopoBackground page='project' />
+      <ProjectDetail
+        item={{ ...item, cover: coverSrc(item) }}
+        headings={collectHeadings(blocks)}
+      >
         <BlockRenderer blocks={blocks} />
       </ProjectDetail>
-    </Container>
+    </PageContainer>
   )
 }
