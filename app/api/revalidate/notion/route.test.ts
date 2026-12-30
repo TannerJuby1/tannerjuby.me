@@ -97,6 +97,20 @@ describe('POST /api/revalidate/notion', () => {
     expect(cache.revalidateTag).not.toHaveBeenCalled()
   })
 
+  it('answers a signed handshake while the secret is unset (Notion signs it with the token itself)', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {})
+    const body = JSON.stringify({
+      verification_token: 'secret_handshake_value'
+    })
+
+    delete process.env.NOTION_WEBHOOK_SECRET
+    const res = await send(body, await signed(body, 'secret_handshake_value'))
+
+    expect(res.status).toBe(200)
+    expect(JSON.stringify(log.mock.calls)).toContain('secret_handshake_value')
+    expect(cache.revalidateTag).not.toHaveBeenCalled()
+  })
+
   it('rejects a missing signature with 401', async () => {
     const res = await send(event(notionDataSources.cookbook))
 

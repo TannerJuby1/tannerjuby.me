@@ -59,10 +59,12 @@ export async function POST(request: Request) {
   const secret = process.env.NOTION_WEBHOOK_SECRET
   const payload = parse(rawBody)
 
-  // Subscription handshake: Notion sends a token, unsigned. While no secret is
-  // set the owner needs to read it from the log once; after that, never log it.
+  // Subscription handshake: Notion sends a token. It may arrive signed (with
+  // that same token) or unsigned. While no secret is set the owner needs to
+  // read it from the log once; once a secret is set, only an unsigned one
+  // counts, so a signed body is always verified and never logged.
   if (
-    !signature &&
+    (!signature || !secret) &&
     typeof payload === 'object' &&
     payload !== null &&
     'verification_token' in payload
