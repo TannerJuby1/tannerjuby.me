@@ -94,6 +94,7 @@ Marks: ☐ not planned yet · 📝 step plan approved (ready to build) · ✅ do
 - 2026-12-28: Planning conversation. Findings: the "uncommitted work" was one unpushed commit; the live sitemap advertised a non-resolving domain and omitted four live recipes; the Notion refresh behavior is Vercel ISR, not react-notion-x. Decisions: official API, private structured CMS, webhook freshness, Topo Dark design (discovery/decision-log.md has the full sequence).
 - 2026-12-28: Steps 1 to 5 built on branch `redesign/v2` (commits `99ba235` through `e4633b5`, listed in steps/). The owner then asked to review before any commit; from this point nothing is committed without review.
 - 2026-12-28: Adopted basic-sdlc in place of lite-sdd; added `nextjs` and `notion` packs and the `sdlc-discovery` skill to basic-sdlc; wrote this plan from the conversation as a retrospective (documents are marked "pending review", not approved).
+- 2026-12-30: Steps 14 to 17 built and the redesign went live on `tannerjuby.me` (PR #3, `832df8a`): webhook and manual refresh routes, parity script, redirects and database-built sitemap and metadata, legacy renderer removed. Production webhook verified. Step 15 was split in three (15, 16, 17); the clean-up is now step 18.
 - Deviation: 15 steps is more than a story (3 to 8). Planned as one because there is no epic planner yet.
 
 
