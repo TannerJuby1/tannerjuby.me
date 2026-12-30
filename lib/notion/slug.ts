@@ -1,6 +1,5 @@
-// Same rules the previous renderer (notion-utils) used, so existing URLs keep
-// working: an explicit `Slug` property wins, otherwise the title is normalised.
-// Re-implemented here because notion-utils is scheduled for removal.
+// Same rules the previous renderer used, so existing URLs keep working: an
+// explicit `Slug` property wins, otherwise the title is normalised.
 export function normalizeTitle(title: string | null | undefined): string {
   return (title || '')
     .replaceAll(' ', '-')
@@ -18,11 +17,6 @@ export function getPageSlug(
 ): string {
   const explicit = normalizeTitle(slugProperty)
   return explicit || normalizeTitle(title)
-}
-
-// Recipes are served at the site root, as the old site did, until cutover.
-export function getPagePath(slug: string): string {
-  return `/${slug}`
 }
 
 // The cookbook index.

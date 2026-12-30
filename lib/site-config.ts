@@ -1,35 +1,12 @@
-import type * as types from './types'
-
 export interface SiteConfig {
-  rootNotionPageId: string
-  rootNotionSpaceId?: string | null
-
   name: string
   domain: string
   author: string
   description?: string
-  language?: string
 
   twitter?: string
   github?: string
   linkedin?: string
-  newsletter?: string
-  youtube?: string
-  zhihu?: string
-  mastodon?: string
-
-  defaultPageIcon?: string | null
-  defaultPageCover?: string | null
-  defaultPageCoverPosition?: number | null
-
-  isPreviewImageSupportEnabled?: boolean
-  isTweetEmbedSupportEnabled?: boolean
-  isRedisEnabled?: boolean
-  isSearchEnabled?: boolean
-
-  includeNotionIdInUrls?: boolean
-  pageUrlOverrides?: types.PageUrlOverridesMap | null
-  pageUrlAdditions?: types.PageUrlOverridesMap | null
 
   // Notion data sources read through the official API
   cookbookDataSourceId?: string
@@ -39,15 +16,6 @@ export interface SiteConfig {
   recipeIngredientsDataSourceId?: string
   resumeEntriesDataSourceId?: string
   skillGroupsDataSourceId?: string
-
-  navigationStyle?: types.NavigationStyle
-  navigationLinks?: Array<NavigationLink>
-}
-
-export interface NavigationLink {
-  title: string
-  pageId?: string
-  url?: string
 }
 
 export const siteConfig = (config: SiteConfig): SiteConfig => {

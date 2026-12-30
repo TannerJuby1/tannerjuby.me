@@ -5,7 +5,6 @@ import test from 'node:test'
 import {
   cookbookPath,
   getRecipePath,
-  getPagePath,
   getPageSlug,
   getProjectPath,
   portfolioIndexPath,
@@ -125,9 +124,4 @@ test('the cookbook index lives at /cookbook and getRecipePath gives the current 
   assert.equal(cookbookPath, '/cookbook')
   assert.equal(getRecipePath('barbacoa'), '/cookbook/barbacoa')
   assert.equal(getRecipePath('beef-roll'), '/cookbook/beef-roll')
-})
-
-test('getPagePath puts a slug at the site root, where the live pages are served', () => {
-  assert.equal(getPagePath('barbacoa'), '/barbacoa')
-  assert.equal(getPagePath('asu-analytics-portal'), '/asu-analytics-portal')
 })
