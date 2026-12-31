@@ -31,7 +31,7 @@ Marks: ☐ not planned yet · 📝 step plan approved (ready to build) · ✅ do
 4. ✅ **Authors for the existing 46, then remove "Mama Juby"**  (R4)
    - Change: author table (clear/ambiguous/none) reviewed by the owner, written to Notion; then tag and option removed.
    - Verify: re-read Notion; the site's tag list and filters no longer show "Mama Juby"; `pnpm test`.
-5. ☐ **Import the family cookbook scan**  (R6)
+5. ✅ **Import the family cookbook scan**  (R6)
    - Change: first names collected, owner supplies full names, review table approved, rows written unpublished in verified batches.
    - Verify: count and spot checks against the scan; all rows `Published` off; no page images stored.
 6. ☐ **Two PDFs**  (R7)
