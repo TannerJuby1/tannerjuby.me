@@ -80,6 +80,45 @@ test('requests Slug and Published once the columns exist', async () => {
   assert.deepEqual(queries[0]?.filter_properties, ['Name', 'Slug', 'Published'])
 })
 
+test('asks for Cover image only once the column exists, and a row with an uploaded image has a cover', async () => {
+  const upload = {
+    'Cover image': {
+      type: 'files',
+      files: [
+        {
+          name: 'c.webp',
+          type: 'file',
+          file: { url: 'https://files.example/c.webp?sig=1' }
+        }
+      ]
+    }
+  }
+  const before = fakeClient(
+    ['Name'],
+    [recipePage('a', 'Pie', '2026-01-01T00:00:00.000Z')]
+  )
+  await fetchRecipes(before.client, 'ds')
+  assert.deepEqual(before.queries[0]?.filter_properties, ['Name'])
+
+  const after = fakeClient(
+    ['Name', 'Cover image'],
+    [
+      recipePage('a', 'Pie', '2026-01-01T00:00:00.000Z', upload),
+      recipePage('b', 'Tart', '2025-01-01T00:00:00.000Z')
+    ]
+  )
+  const recipes = await fetchRecipes(after.client, 'ds')
+
+  assert.deepEqual(after.queries[0]?.filter_properties, ['Name', 'Cover image'])
+  assert.deepEqual(
+    recipes.map((r) => [r.title, r.hasCover]),
+    [
+      ['Pie', true],
+      ['Tart', false]
+    ]
+  )
+})
+
 test('reads every batch, drops unpublished pages, newest first by Date added', async () => {
   const published = { Published: { type: 'checkbox', checkbox: true } }
   const added = (start: string) => ({
