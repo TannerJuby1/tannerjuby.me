@@ -25,7 +25,8 @@ Recipes now show who they came from ("From Tracie Juby"), and the cookbook can b
 ## Notes
 - Steps 4, 5 and part of 7 changed live Notion data, not code; their evidence is the step logs (every write was audited by a direct query).
 - Owner changes during the story are logged in master-plan.md: third PDF, Type order, PDF title and page design, author on cards, Salad Type, tags cleanup, download loading state.
-- Departures from the plan: PDF routes use maxDuration 300 (not 60) because a cold regeneration took 74 s under rate limiting; PDF contents numbers use the renderer's layout data, so @react-pdf/renderer is pinned to 4.9.2.
+- Departures from the plan: PDF routes keep maxDuration at 60 (the Vercel Hobby limit; 300 failed the first deployments), so a cold regeneration of the biggest PDF after a Notion refresh may need more than 60 s and could keep serving the older file until the next attempt (enable Fluid Compute and raise it if that shows up); PDF contents numbers use the renderer's layout data, so @react-pdf/renderer is pinned to 4.9.2.
+- Build fixes made on the PR branch: the Notion client now spaces requests at least 750 ms apart across the whole process (Vercel builds were hitting Notion's rate limit), and CI no longer runs `pnpm build` (it read Notion at the same time as Vercel's build).
 - Not verified: pnpm parity, an exact 390 px browser width, a failed download in a real browser (component tests cover it), the Vercel bundle itself (sharp is traced into the PDF routes), step 4's browser check.
 - 126 imported recipes carry notes about missing amounts or guessed catalog matches; they are published ahead of the owner's post-review (a list is kept outside the repo).
 - No story or config skips (skip: []).

@@ -146,13 +146,14 @@ describe('the three download routes', () => {
     }
   })
 
-  test('every route is static, hourly, and may run 300 seconds', async () => {
+  test('every route is static, hourly, and asks for at most 60 seconds (the Vercel Hobby limit)', async () => {
     for (const load of Object.values(routes)) {
       const route = await load()
 
       expect(route.dynamic).toBe('force-static')
       expect(route.revalidate).toBe(3600)
-      expect(route.maxDuration).toBe(300)
+      expect(route.maxDuration).toBeGreaterThanOrEqual(1)
+      expect(route.maxDuration).toBeLessThanOrEqual(60)
     }
   })
 })
