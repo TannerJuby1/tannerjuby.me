@@ -128,13 +128,13 @@ describe('CookbookIndex', () => {
     ).toBeVisible()
     expect(screen.getByRole('combobox', { name: 'Tags' })).toBeVisible()
 
-    // only types that have recipes, in the fixed order (Breakfast, Dinner, Bread)
+    // only types that have recipes, in the fixed order (Bread, Breakfast, Dinner)
     const group = screen.getByRole('group', { name: 'Filter by type' })
     expect(
       within(group)
         .getAllByRole('checkbox')
         .map((c) => (c as HTMLInputElement).labels?.[0]?.textContent)
-    ).toEqual(['Breakfast', 'Dinner', 'Bread'])
+    ).toEqual(['Bread', 'Breakfast', 'Dinner'])
     expect(
       screen.queryByRole('button', { name: 'Clear filters' })
     ).not.toBeInTheDocument()

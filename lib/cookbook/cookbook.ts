@@ -19,18 +19,19 @@ type Searchable = {
   searchText: string
 }
 
-// The Type options of the Recipes data source, in the order the chips show.
-// A type present in the data but missing here is shown after these, sorted.
+// The Type options of the Recipes data source, in the order the chips show and
+// the cookbook is grouped (the owner's order, 2026-12-31). A type present in
+// the data but missing here is shown after these, sorted.
 export const recipeTypes = [
+  'Bread',
+  'Soup',
+  'Appetizer',
   'Breakfast',
   'Lunch',
   'Dinner',
   'Side',
-  'Appetizer',
-  'Soup',
-  'Dessert',
-  'Bread',
   'Snack',
+  'Dessert',
   'Drink'
 ]
 
@@ -39,6 +40,40 @@ export function orderedTypes(types: string[]): string[] {
   const extra = types.filter((type) => !recipeTypes.includes(type)).toSorted()
 
   return [...known, ...extra]
+}
+
+const otherType = 'Other'
+
+const byTitle = (a: { title: string }, b: { title: string }) => {
+  const [left, right] = [a.title.toLowerCase(), b.title.toLowerCase()]
+
+  return left < right ? -1 : left > right ? 1 : 0
+}
+
+// Recipes grouped by Type, in chip order. A recipe appears once, under its first
+// type that is in the fixed list ("first type only" means the first known one:
+// ['Brunch', 'Dinner'] goes under Dinner); one with none goes under "Other", last.
+// Alphabetical by title inside a group (case-insensitive, plain text, so digits
+// come first). Groups with no recipe are left out. The cookbook index and the
+// PDFs both use this, so they cannot drift apart.
+export function groupRecipesByType<
+  R extends { title: string; types: string[] }
+>(recipes: R[]): Array<{ type: string; recipes: R[] }> {
+  const names = [...recipeTypes, otherType]
+  const buckets = new Map(names.map((name) => [name, [] as R[]]))
+
+  for (const recipe of recipes) {
+    const name =
+      recipe.types.find((type) => recipeTypes.includes(type)) ?? otherType
+
+    buckets.get(name)?.push(recipe)
+  }
+
+  return names.flatMap((type) => {
+    const group = buckets.get(type) ?? []
+
+    return group.length > 0 ? [{ type, recipes: group.toSorted(byTitle) }] : []
+  })
 }
 
 // The types in use, in chip order, each with how many recipes have it.

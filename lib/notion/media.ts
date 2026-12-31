@@ -50,8 +50,12 @@ export function mediaPath(blockId: string, token = getToken()): string {
 // a cover and the other way round (page and block ids share one id space).
 export const coverLabel = 'cover:'
 
+export function coverSignature(pageId: string, token = getToken()): string {
+  return signMedia(`${coverLabel}${pageId}`, token)
+}
+
 export function coverPath(pageId: string, token = getToken()): string {
-  return `/media/page/${pageId}/${signMedia(`${coverLabel}${pageId}`, token)}`
+  return `/media/page/${pageId}/${coverSignature(pageId, token)}`
 }
 
 // A page that has a Notion-hosted cover, as the path its card or banner uses.

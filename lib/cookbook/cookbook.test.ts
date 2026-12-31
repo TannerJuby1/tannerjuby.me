@@ -4,6 +4,7 @@ import test from 'node:test'
 import {
   buildSearchText,
   filterRecipes,
+  groupRecipesByType,
   readFilters,
   cardChips,
   orderedTypes,
@@ -349,23 +350,23 @@ test('authors match any-of, an empty list keeps all, and they combine with type,
 
 test('the fixed type order is the chip order', () => {
   assert.deepEqual(recipeTypes, [
+    'Bread',
+    'Soup',
+    'Appetizer',
     'Breakfast',
     'Lunch',
     'Dinner',
     'Side',
-    'Appetizer',
-    'Soup',
-    'Dessert',
-    'Bread',
     'Snack',
+    'Dessert',
     'Drink'
   ])
 })
 
 test('typeCounts keeps the fixed order, only types in use, with their counts', () => {
   assert.deepEqual(typeCounts(recipes), [
-    { type: 'Dinner', count: 2 },
-    { type: 'Bread', count: 1 }
+    { type: 'Bread', count: 1 },
+    { type: 'Dinner', count: 2 }
   ])
   assert.deepEqual(typeCounts([]), [])
 })
@@ -386,6 +387,86 @@ test('types outside the fixed list come after it, sorted', () => {
     'Alpha',
     'Zeta'
   ])
+})
+
+const titled = (id: string, title: string, types: string[]) => ({
+  id,
+  title,
+  types
+})
+
+test('groupRecipesByType: the owner order, by first type, Other last, no empty groups', () => {
+  const groups = groupRecipesByType([
+    titled('1', 'Cookies', ['Dessert']),
+    titled('2', 'Eggs', ['Breakfast']),
+    titled('3', 'Mystery', []),
+    titled('4', 'Brunch thing', ['Brunch']),
+    titled('5', 'Stew', ['Soup', 'Dinner']),
+    titled('6', 'Steak', ['Dinner']),
+    titled('7', 'Rolls', ['Bread']),
+    titled('8', 'Lemonade', ['Drink'])
+  ])
+
+  assert.deepEqual(
+    groups.map(({ type, recipes }) => [type, recipes.map(({ id }) => id)]),
+    [
+      ['Bread', ['7']],
+      ['Soup', ['5']],
+      ['Breakfast', ['2']],
+      ['Dinner', ['6']],
+      ['Dessert', ['1']],
+      ['Drink', ['8']],
+      ['Other', ['4', '3']]
+    ]
+  )
+})
+
+test('groupRecipesByType: a recipe appears once, under its first known type', () => {
+  const groups = groupRecipesByType([titled('1', 'Stew', ['Soup', 'Dinner'])])
+
+  assert.deepEqual(groups, [
+    { type: 'Soup', recipes: [titled('1', 'Stew', ['Soup', 'Dinner'])] }
+  ])
+  assert.deepEqual(groupRecipesByType([]), [])
+})
+
+test('groupRecipesByType: an unknown first type is skipped, the first known one decides', () => {
+  const groups = groupRecipesByType([
+    titled('1', 'Brunch bake', ['Brunch', 'Dinner']),
+    titled('2', 'Only unknown', ['Brunch'])
+  ])
+
+  assert.deepEqual(
+    groups.map(({ type, recipes }) => [type, recipes.map(({ id }) => id)]),
+    [
+      ['Dinner', ['1']],
+      ['Other', ['2']]
+    ]
+  )
+})
+
+test('groupRecipesByType: alphabetical by title inside a group, case-insensitive, digits first', () => {
+  const [group] = groupRecipesByType([
+    titled('1', 'banana bread', ['Bread']),
+    titled('2', 'Apple Bread', ['Bread']),
+    titled('3', '7-Up Biscuits', ['Bread']),
+    titled('4', 'Cinnamon Rolls', ['Bread'])
+  ])
+
+  assert.deepEqual(
+    group?.recipes.map(({ title }) => title),
+    ['7-Up Biscuits', 'Apple Bread', 'banana bread', 'Cinnamon Rolls']
+  )
+})
+
+test('groupRecipesByType does not reorder its input', () => {
+  const input = [titled('2', 'B', ['Dinner']), titled('1', 'A', ['Dinner'])]
+
+  groupRecipesByType(input)
+  assert.deepEqual(
+    input.map(({ id }) => id),
+    ['2', '1']
+  )
 })
 
 const params = (search: string) => new URLSearchParams(search)
