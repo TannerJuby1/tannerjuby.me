@@ -22,7 +22,7 @@ Marks: ☐ not planned yet · 📝 step plan approved (ready to build) · ✅ do
 1. ✅ **Original Author end to end**  (requirements: R1, R2)
    - Change: add the Original Author single-select to Recipes in Notion (owner's connector); `Recipe.originalAuthor`, `mapRecipe`, `fetchRecipes` property list; "From <name>" on the recipe page.
    - Verify: `pnpm test`; set one recipe's author in Notion, see "From" on its page locally; a recipe without one shows nothing.
-2. ☐ **Author filter on the cookbook index**  (R3)
+2. ✅ **Author filter on the cookbook index**  (R3)
    - Change: `authors` in `CookbookFilters`, `?author=` read/write, counts, card filter prop, multi-select next to Tags.
    - Verify: `pnpm test`; in a browser (mobile, light/dark, keyboard, no console errors) filter, share the URL, clear.
 3. ☐ **add-recipe skill: Original Author and batch mode**  (R5)

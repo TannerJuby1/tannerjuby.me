@@ -15,6 +15,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 
 import {
+  authorCounts,
   filterRecipes,
   readFilters,
   tagCounts,
@@ -54,9 +55,19 @@ function FilterableRecipes({ items }: { items: RecipeCardItem[] }) {
       })),
     [counts]
   )
+  const authors = useMemo(() => authorCounts(items), [items])
+  const authorOptions = useMemo(
+    () =>
+      authors.map(({ tag, count }) => ({
+        value: tag,
+        label: `${tag} (${count})`
+      })),
+    [authors]
+  )
   const filters = readFilters(searchParams, {
     types: types.map(({ type }) => type),
-    tags: counts.map(({ tag }) => tag)
+    tags: counts.map(({ tag }) => tag),
+    authors: authors.map(({ tag }) => tag)
   })
 
   // The box shows what was typed at once; the URL catches up. `written` holds
@@ -79,7 +90,10 @@ function FilterableRecipes({ items }: { items: RecipeCardItem[] }) {
   const current: CookbookFilters = { ...filters, q: query }
   const visible = filterRecipes(items, current)
   const active =
-    query.trim() !== '' || filters.types.length > 0 || filters.tags.length > 0
+    query.trim() !== '' ||
+    filters.types.length > 0 ||
+    filters.tags.length > 0 ||
+    filters.authors.length > 0
 
   function go(next: CookbookFilters, mode: 'push' | 'replace') {
     const search = writeFilters(next)
@@ -96,7 +110,7 @@ function FilterableRecipes({ items }: { items: RecipeCardItem[] }) {
 
   function clear() {
     setQuery('')
-    go({ q: '', types: [], tags: [] }, 'push')
+    go({ q: '', types: [], tags: [], authors: [] }, 'push')
   }
 
   return (
@@ -122,6 +136,19 @@ function FilterableRecipes({ items }: { items: RecipeCardItem[] }) {
             clearable
             hidePickedOptions
           />
+          {authors.length > 0 && (
+            <MultiSelect
+              label='Author'
+              placeholder={filters.authors.length ? undefined : 'Pick authors'}
+              data={authorOptions}
+              value={filters.authors}
+              onChange={(next) => go({ ...current, authors: next }, 'push')}
+              nothingFoundMessage='No such author'
+              searchable
+              clearable
+              hidePickedOptions
+            />
+          )}
         </FilterRow>
         <Chip.Group
           multiple

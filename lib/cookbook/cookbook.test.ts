@@ -8,6 +8,7 @@ import {
   cardChips,
   orderedTypes,
   recipeTypes,
+  authorCounts,
   tagCounts,
   typeCounts,
   writeFilters,
@@ -22,6 +23,7 @@ const recipe = (
     tags: string[]
     types: string[]
     searchText: string
+    author: string
   }> = {}
 ) => ({
   slug,
@@ -29,16 +31,18 @@ const recipe = (
   overview: '',
   tags: [] as string[],
   types: [] as string[],
+  author: '',
   searchText: '',
   ...overrides
 })
 
-const none: CookbookFilters = { q: '', types: [], tags: [] }
+const none: CookbookFilters = { q: '', types: [], tags: [], authors: [] }
 
 // Shaped like the real Recipes rows, newest first.
 const recipes = [
   recipe('jalapeno-popper-meatballs', {
     title: 'Jalapeño Popper Meatballs',
+    author: 'Tanner Juby',
     tags: ['Beef'],
     types: ['Dinner'],
     searchText: buildSearchText(
@@ -53,6 +57,7 @@ const recipes = [
   }),
   recipe('sourdough-bread', {
     title: 'Sourdough Bread',
+    author: 'Tracie Juby',
     overview: 'Crusty and tangy.',
     tags: ['Baking', 'Sourdough'],
     types: ['Bread'],
@@ -68,6 +73,7 @@ const recipes = [
   }),
   recipe('chicken-pasta', {
     title: 'Chicken Pasta',
+    author: 'Tanner Juby',
     tags: ['Chicken', 'Italian'],
     types: ['Dinner'],
     searchText: buildSearchText(
@@ -91,7 +97,9 @@ test('empty filters return everything in the original order', () => {
     'chicken-pasta'
   ])
   assert.deepEqual(
-    slugs(filterRecipes(recipes, { q: '   ', types: [], tags: [] })),
+    slugs(
+      filterRecipes(recipes, { q: '   ', types: [], tags: [], authors: [] })
+    ),
     ['jalapeno-popper-meatballs', 'sourdough-bread', 'chicken-pasta']
   )
 })
@@ -121,26 +129,61 @@ test('buildSearchText holds the title, overview, tags and ingredient names', () 
 
 test('case and diacritics are ignored in both directions', () => {
   assert.deepEqual(
-    slugs(filterRecipes(recipes, { q: 'jalapeno', types: [], tags: [] })),
+    slugs(
+      filterRecipes(recipes, {
+        q: 'jalapeno',
+        types: [],
+        tags: [],
+        authors: []
+      })
+    ),
     ['jalapeno-popper-meatballs']
   )
   assert.deepEqual(
-    slugs(filterRecipes(recipes, { q: 'JALAPEÑO', types: [], tags: [] })),
+    slugs(
+      filterRecipes(recipes, {
+        q: 'JALAPEÑO',
+        types: [],
+        tags: [],
+        authors: []
+      })
+    ),
     ['jalapeno-popper-meatballs']
   )
   assert.deepEqual(
-    slugs(filterRecipes(recipes, { q: 'sOURdough', types: [], tags: [] })),
+    slugs(
+      filterRecipes(recipes, {
+        q: 'sOURdough',
+        types: [],
+        tags: [],
+        authors: []
+      })
+    ),
     ['sourdough-bread']
   )
 })
 
 test('a word found only in an ingredient name finds its recipe', () => {
   assert.deepEqual(
-    slugs(filterRecipes(recipes, { q: 'heavy cream', types: [], tags: [] })),
+    slugs(
+      filterRecipes(recipes, {
+        q: 'heavy cream',
+        types: [],
+        tags: [],
+        authors: []
+      })
+    ),
     ['chicken-pasta']
   )
   assert.deepEqual(
-    slugs(filterRecipes(recipes, { q: 'scallion', types: [], tags: [] })),
+    slugs(
+      filterRecipes(recipes, {
+        q: 'scallion',
+        types: [],
+        tags: [],
+        authors: []
+      })
+    ),
     ['jalapeno-popper-meatballs']
   )
 })
@@ -148,18 +191,39 @@ test('a word found only in an ingredient name finds its recipe', () => {
 test('an alias passed with the names finds the recipe too', () => {
   // the server passes names and aliases together; "green onion" is an alias of Scallion
   assert.deepEqual(
-    slugs(filterRecipes(recipes, { q: 'green onion', types: [], tags: [] })),
+    slugs(
+      filterRecipes(recipes, {
+        q: 'green onion',
+        types: [],
+        tags: [],
+        authors: []
+      })
+    ),
     ['jalapeno-popper-meatballs']
   )
 })
 
 test('every word of a multi-word query must match, in any order', () => {
   assert.deepEqual(
-    slugs(filterRecipes(recipes, { q: 'pasta penne', types: [], tags: [] })),
+    slugs(
+      filterRecipes(recipes, {
+        q: 'pasta penne',
+        types: [],
+        tags: [],
+        authors: []
+      })
+    ),
     ['chicken-pasta']
   )
   assert.deepEqual(
-    slugs(filterRecipes(recipes, { q: 'pasta bread', types: [], tags: [] })),
+    slugs(
+      filterRecipes(recipes, {
+        q: 'pasta bread',
+        types: [],
+        tags: [],
+        authors: []
+      })
+    ),
     []
   )
 })
@@ -194,11 +258,25 @@ test('types match any-of, tags all-of, and both combine with search', () => {
     ['chicken-pasta']
   )
   assert.deepEqual(
-    slugs(filterRecipes(recipes, { q: 'cream', types: ['Dinner'], tags: [] })),
+    slugs(
+      filterRecipes(recipes, {
+        q: 'cream',
+        types: ['Dinner'],
+        tags: [],
+        authors: []
+      })
+    ),
     ['jalapeno-popper-meatballs', 'chicken-pasta']
   )
   assert.deepEqual(
-    slugs(filterRecipes(recipes, { q: 'cream', types: ['Bread'], tags: [] })),
+    slugs(
+      filterRecipes(recipes, {
+        q: 'cream',
+        types: ['Bread'],
+        tags: [],
+        authors: []
+      })
+    ),
     []
   )
 })
@@ -228,6 +306,45 @@ test('tagCounts lists the most used first, then by name', () => {
     { tag: 'Sourdough', count: 1 }
   ])
   assert.deepEqual(tagCounts([]), [])
+})
+
+test('authorCounts lists the most used first, then by name, and skips blank authors', () => {
+  assert.deepEqual(authorCounts(recipes), [
+    { tag: 'Tanner Juby', count: 2 },
+    { tag: 'Tracie Juby', count: 1 }
+  ])
+  assert.deepEqual(authorCounts([recipe('a'), recipe('b')]), [])
+  assert.deepEqual(authorCounts([]), [])
+})
+
+test('authors match any-of, an empty list keeps all, and they combine with type, tag and search', () => {
+  const by = (authors: string[], more: Partial<CookbookFilters> = {}) =>
+    slugs(filterRecipes(recipes, { ...none, ...more, authors }))
+
+  assert.deepEqual(by(['Tracie Juby']), ['sourdough-bread'])
+  assert.deepEqual(by(['Tracie Juby', 'Tanner Juby']), [
+    'jalapeno-popper-meatballs',
+    'sourdough-bread',
+    'chicken-pasta'
+  ])
+  assert.deepEqual(by(['Tanner Juby'], { types: ['Dinner'] }), [
+    'jalapeno-popper-meatballs',
+    'chicken-pasta'
+  ])
+  assert.deepEqual(by(['Tanner Juby'], { tags: ['Chicken'] }), [
+    'chicken-pasta'
+  ])
+  assert.deepEqual(by(['Tracie Juby'], { tags: ['Chicken'] }), [])
+  assert.deepEqual(by(['Tanner Juby'], { q: 'pasta' }), ['chicken-pasta'])
+  assert.deepEqual(
+    slugs(
+      filterRecipes([recipe('no-author')], {
+        ...none,
+        authors: ['Tanner Juby']
+      })
+    ),
+    []
+  )
 })
 
 test('the fixed type order is the chip order', () => {
@@ -272,17 +389,30 @@ test('types outside the fixed list come after it, sorted', () => {
 })
 
 const params = (search: string) => new URLSearchParams(search)
-const known = { types: ['Dinner', 'Bread'], tags: ['Beef', 'Italian'] }
+const known = {
+  types: ['Dinner', 'Bread'],
+  tags: ['Beef', 'Italian'],
+  authors: ['Tanner Juby', 'Tracie Juby']
+}
 
 test('readFilters reads q, repeated type and repeated tag', () => {
   assert.deepEqual(
-    readFilters(params('q=pasta&type=Dinner&tag=Beef&tag=Italian'), known),
-    { q: 'pasta', types: ['Dinner'], tags: ['Beef', 'Italian'] }
+    readFilters(
+      params('q=pasta&type=Dinner&tag=Beef&tag=Italian&author=Tracie+Juby'),
+      known
+    ),
+    {
+      q: 'pasta',
+      types: ['Dinner'],
+      tags: ['Beef', 'Italian'],
+      authors: ['Tracie Juby']
+    }
   )
   assert.deepEqual(readFilters(params(''), known), {
     q: '',
     types: [],
-    tags: []
+    tags: [],
+    authors: []
   })
 })
 
@@ -292,7 +422,16 @@ test('readFilters drops unknown, repeated and wrongly-cased values, and does not
       params('type=Nope&type=Dinner&type=Dinner&type=dinner&tag=Dinner'),
       known
     ),
-    { q: '', types: ['Dinner'], tags: [] }
+    { q: '', types: ['Dinner'], tags: [], authors: [] }
+  )
+  assert.deepEqual(
+    readFilters(
+      params(
+        'author=Nobody&author=Tanner+Juby&author=Tanner+Juby&author=tanner+juby&tag=Tanner+Juby'
+      ),
+      known
+    ),
+    { q: '', types: [], tags: [], authors: ['Tanner Juby'] }
   )
 })
 
@@ -304,8 +443,14 @@ test('readFilters caps q at 100 characters and each list at 8', () => {
 
   const many = Array.from({ length: 12 }, (_, i) => `T${i}`)
   const url = many.map((t) => `tag=${t}&type=${t}`).join('&')
-  const read = readFilters(params(url), { types: many, tags: many })
+  const authorUrl = many.map((t) => `author=${t}`).join('&')
+  const read = readFilters(params(`${url}&${authorUrl}`), {
+    types: many,
+    tags: many,
+    authors: many
+  })
 
+  assert.deepEqual(read.authors, many.slice(0, 8))
   assert.deepEqual(read.tags, many.slice(0, 8))
   assert.deepEqual(read.types, many.slice(0, 8))
 })
@@ -318,24 +463,44 @@ test('readFilters decodes malformed percent-encoding to fixed values and drops w
       params('q=%E0%A4%A&tag=%25&tag=Beef&type=zz&type=Dinner'),
       known
     ),
-    { q: '\uFFFD%A', types: ['Dinner'], tags: ['Beef'] }
+    { q: '\uFFFD%A', types: ['Dinner'], tags: ['Beef'], authors: [] }
   )
   assert.deepEqual(readFilters(params('q=%&tag=%&type=%'), known), {
     q: '%',
     types: [],
-    tags: []
+    tags: [],
+    authors: []
   })
 })
 
 test('writeFilters gives the query string, empty when nothing is set', () => {
   assert.equal(
-    writeFilters({ q: 'pasta', types: ['Dinner'], tags: ['Beef', 'Italian'] }),
+    writeFilters({
+      q: 'pasta',
+      types: ['Dinner'],
+      tags: ['Beef', 'Italian'],
+      authors: []
+    }),
     'q=pasta&type=Dinner&tag=Beef&tag=Italian'
   )
-  assert.equal(writeFilters({ q: '   ', types: [], tags: [] }), '')
+  assert.equal(
+    writeFilters({
+      q: 'pasta',
+      types: ['Dinner'],
+      tags: ['Beef'],
+      authors: ['Tanner Juby', 'Tracie Juby']
+    }),
+    'q=pasta&type=Dinner&tag=Beef&author=Tanner+Juby&author=Tracie+Juby'
+  )
+  assert.equal(writeFilters({ q: '   ', types: [], tags: [], authors: [] }), '')
   assert.equal(writeFilters(none), '')
   assert.equal(
-    writeFilters({ q: 'mac & cheese', types: ['Side'], tags: ['Crock Pot'] }),
+    writeFilters({
+      q: 'mac & cheese',
+      types: ['Side'],
+      tags: ['Crock Pot'],
+      authors: []
+    }),
     'q=mac+%26+cheese&type=Side&tag=Crock+Pot'
   )
 })
@@ -344,7 +509,8 @@ test('write then read gives back the same filters', () => {
   const filters = {
     q: 'mac & cheese',
     types: ['Dinner'],
-    tags: ['Beef', 'Italian']
+    tags: ['Beef', 'Italian'],
+    authors: ['Tracie Juby']
   }
 
   assert.deepEqual(readFilters(params(writeFilters(filters)), known), filters)

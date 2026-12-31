@@ -10,6 +10,7 @@ const base = {
   overview: '',
   types: [] as string[],
   tags: [] as string[],
+  author: '',
   searchText: 'Barbacoa'
 }
 

@@ -41,7 +41,7 @@ type RecipePageProps = {
 }
 
 const filterPath = (filters: { types?: string[]; tags?: string[] }) =>
-  `${cookbookPath}?${writeFilters({ q: '', types: [], tags: [], ...filters })}`
+  `${cookbookPath}?${writeFilters({ q: '', types: [], tags: [], authors: [], ...filters })}`
 
 export function RecipePage({ recipe, sections, children }: RecipePageProps) {
   const sourceUrl = safeHttpsUrl(recipe.sourceUrl)

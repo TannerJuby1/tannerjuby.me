@@ -53,6 +53,7 @@ const item = (
     tags: string[]
     overview: string
     searchText: string
+    author: string
   }> = {}
 ) => ({
   id: slug,
@@ -61,6 +62,7 @@ const item = (
   overview: '',
   types: [] as string[],
   tags: [] as string[],
+  author: '',
   searchText: title,
   ...overrides
 })
@@ -69,17 +71,20 @@ const items = [
   item('jalapeno-popper-meatballs', 'Jalapeño Popper Meatballs', {
     types: ['Dinner'],
     tags: ['Beef'],
+    author: 'Tanner Juby',
     searchText: 'Jalapeño Popper Meatballs\nDinner\nBeef\nCream cheese'
   }),
   item('sourdough-bread', 'Sourdough Bread', {
     types: ['Bread', 'Breakfast'],
     tags: ['Baking', 'Sourdough'],
+    author: 'Tracie Juby',
     searchText:
       'Sourdough Bread\nBread\nBreakfast\nBaking\nSourdough\nBread flour'
   }),
   item('chicken-pasta', 'Chicken Pasta', {
     types: ['Dinner'],
     tags: ['Chicken', 'Pasta'],
+    author: 'Tanner Juby',
     searchText: 'Chicken Pasta\nDinner\nChicken\nPasta\nHeavy cream'
   })
 ]
@@ -97,6 +102,14 @@ const pickTag = async (
   name: string
 ) => {
   await user.click(screen.getByRole('combobox', { name: 'Tags' }))
+  await user.click(screen.getByRole('option', { name }))
+}
+
+const pickAuthor = async (
+  user: ReturnType<typeof userEvent.setup>,
+  name: string
+) => {
+  await user.click(screen.getByRole('combobox', { name: 'Author' }))
   await user.click(screen.getByRole('option', { name }))
 }
 
@@ -329,7 +342,7 @@ describe('CookbookIndex', () => {
     ).not.toBeChecked()
   })
 
-  it('keeps the search box and the tags picker in the same two grid cells after picking three tags', async () => {
+  it('keeps the search box, tags and author pickers in the same three grid cells after picking three tags', async () => {
     const user = userEvent.setup()
     render(<CookbookIndex items={items} />)
 
@@ -340,7 +353,7 @@ describe('CookbookIndex', () => {
         })
         .closest('.mantine-SimpleGrid-root > *')!
     const grid = () => cell('Tags').parentElement!
-    // the cells are the two labelled controls; Mantine also puts a style element, the
+    // the cells are the three labelled controls; Mantine also puts a style element, the
     // picker's (hidden) dropdown and its form input in the grid, none of them in the layout
     const cells = () =>
       [...grid().children].filter((c) =>
@@ -348,15 +361,88 @@ describe('CookbookIndex', () => {
       )
 
     expect(grid()).toBe(cell('Search recipes').parentElement)
-    expect(cells()).toHaveLength(2)
+    expect(cells()).toHaveLength(3)
     const before = cells()
 
     await pickTag(user, 'Baking (1)')
     await pickTag(user, 'Beef (1)')
     await pickTag(user, 'Chicken (1)')
 
-    expect(cells()).toHaveLength(2)
-    // the very same two cells, in the same order
+    expect(cells()).toHaveLength(3)
+    // the very same three cells, in the same order
     expect(before.every((node, i) => cells()[i] === node)).toBe(true)
+  })
+
+  it('offers the authors with counts, most used first', async () => {
+    const user = userEvent.setup()
+    render(<CookbookIndex items={items} />)
+
+    await user.click(screen.getByRole('combobox', { name: 'Author' }))
+
+    expect(
+      within(screen.getByRole('listbox'))
+        .getAllByRole('option')
+        .map((o) => o.textContent)
+    ).toEqual(['Tanner Juby (2)', 'Tracie Juby (1)'])
+  })
+
+  it('filters by author (any of), writing author after tag in the URL', async () => {
+    const user = userEvent.setup()
+    render(<CookbookIndex items={items} />)
+
+    await pickAuthor(user, 'Tracie Juby (1)')
+    expect(cardTitles()).toEqual(['Sourdough Bread'])
+    expect(bar.state.search).toBe('author=Tracie+Juby')
+
+    await pickAuthor(user, 'Tanner Juby (2)')
+    expect(cardTitles()).toHaveLength(3)
+
+    await pickTag(user, 'Chicken (1)')
+    expect(cardTitles()).toEqual(['Chicken Pasta'])
+    expect(bar.state.search).toBe(
+      'tag=Chicken&author=Tracie+Juby&author=Tanner+Juby'
+    )
+    expect(screen.getByRole('status').style.color).toBe(
+      'var(--mantine-color-ember-text)'
+    )
+  })
+
+  it('reads author from the URL on load, ignoring names that are not in the data', () => {
+    bar.state.search = 'author=Nobody&author=Tracie+Juby'
+    render(<CookbookIndex items={items} />)
+
+    expect(cardTitles()).toEqual(['Sourdough Bread'])
+    expect(screen.getByRole('status').style.color).toBe(
+      'var(--mantine-color-ember-text)'
+    )
+  })
+
+  it('shows no author picker when no recipe has an author', () => {
+    render(
+      <CookbookIndex items={items.map((entry) => ({ ...entry, author: '' }))} />
+    )
+
+    expect(screen.queryByRole('combobox', { name: 'Author' })).toBeNull()
+    expect(screen.getByRole('combobox', { name: 'Tags' })).toBeVisible()
+  })
+
+  it('clears the author with "Clear filters", also from the empty state', async () => {
+    const user = userEvent.setup()
+    render(<CookbookIndex items={items} />)
+
+    await pickAuthor(user, 'Tracie Juby (1)')
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }))
+    expect(cardTitles()).toHaveLength(3)
+    expect(bar.state.search).toBe('')
+
+    await pickAuthor(user, 'Tracie Juby (1)')
+    await user.type(
+      screen.getByRole('searchbox', { name: 'Search recipes' }),
+      'chicken'
+    )
+    expect(screen.getByText('Nothing matches.')).toBeVisible()
+    await user.click(screen.getByRole('button', { name: 'Clear filters' }))
+    expect(cardTitles()).toHaveLength(3)
+    expect(bar.state.search).toBe('')
   })
 })
