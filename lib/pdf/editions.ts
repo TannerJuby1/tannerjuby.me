@@ -66,6 +66,19 @@ export function availableEditions(recipes: Recipe[]): Edition[] {
   )
 }
 
+// What the Download menu shows: plain data, safe to pass to a client component.
+export function downloadLinks(recipes: Recipe[]) {
+  return availableEditions(recipes).map((edition) => ({
+    key: edition.key,
+    title: edition.title,
+    href: `/downloads/${edition.file}`,
+    file: edition.file,
+    count: selectRecipes(edition, recipes).length
+  }))
+}
+
+export type DownloadLink = ReturnType<typeof downloadLinks>[number]
+
 export function findEdition(key: Edition['key']): Edition {
   const edition = editions.find((candidate) => candidate.key === key)
 

@@ -30,6 +30,7 @@ export const recipeTypes = [
   'Lunch',
   'Dinner',
   'Side',
+  'Salad',
   'Snack',
   'Dessert',
   'Drink'

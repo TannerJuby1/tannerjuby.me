@@ -357,6 +357,7 @@ test('the fixed type order is the chip order', () => {
     'Lunch',
     'Dinner',
     'Side',
+    'Salad',
     'Snack',
     'Dessert',
     'Drink'
@@ -417,6 +418,23 @@ test('groupRecipesByType: the owner order, by first type, Other last, no empty g
       ['Dessert', ['1']],
       ['Drink', ['8']],
       ['Other', ['4', '3']]
+    ]
+  )
+})
+
+test('groupRecipesByType: Salad sits between Side and Snack, and a Salad, Lunch recipe goes under Salad', () => {
+  const groups = groupRecipesByType([
+    titled('1', 'Chips', ['Snack']),
+    titled('2', 'Chicken Salad', ['Salad', 'Lunch']),
+    titled('3', 'Rice', ['Side'])
+  ])
+
+  assert.deepEqual(
+    groups.map(({ type, recipes }) => [type, recipes.map(({ id }) => id)]),
+    [
+      ['Side', ['3']],
+      ['Salad', ['2']],
+      ['Snack', ['1']]
     ]
   )
 })

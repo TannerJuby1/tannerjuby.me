@@ -34,6 +34,11 @@ export function RecipeCard({ item }: { item: RecipeCardItem }) {
         <Title order={3} fz='xl'>
           {item.title}
         </Title>
+        {item.author && (
+          <Text fz='sm' c='dimmed'>
+            From {item.author}
+          </Text>
+        )}
         {item.overview && <Text c='dimmed'>{item.overview}</Text>}
         {meta && (
           <Text fz='sm' c='dimmed'>

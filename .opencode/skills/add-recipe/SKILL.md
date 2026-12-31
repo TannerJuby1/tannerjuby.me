@@ -32,7 +32,7 @@ The facts below are this project's (Notion CMS shape: `docs/plans/redesign/disco
 
 ### 2. Read the live schema and check for duplicates
 
-- `notion-fetch` the Recipes data source (`cookbookDataSourceId`) and use the current option lists, not a remembered one: `Type` (Breakfast, Lunch, Dinner, Side, Appetizer, Soup, Dessert, Bread, Snack, Drink), `Tags`, and the `Unit` options on Recipe Ingredients.
+- `notion-fetch` the Recipes data source (`cookbookDataSourceId`) and use the current option lists, not a remembered one: `Type` (Breakfast, Lunch, Dinner, Side, Salad, Appetizer, Soup, Dessert, Bread, Snack, Drink), `Tags`, and the `Unit` options on Recipe Ingredients.
 - **`Original Author`** is a single-select: read its live options too. The author goes in as an existing option's exact name. A new author needs a new option, added only with the owner's yes, and **before** the page is created: creating a page with a value that is not an option is rejected. `ALTER COLUMN ... SET SELECT(...)` drops every option you omit, so re-send all current options plus the new one, and re-read the options afterwards to confirm none were lost. This skill only ever adds options, never removes or renames one; removing one is a separate step the owner confirms. A contributor known only by a first name gets no option: leave `Original Author` empty and ask.
 - Duplicate check, for a single source and for every recipe of a batch: look for the same `Source URL` or a similar `Name`. Report a match and ask (skip, replace the lines, or add as a different recipe). Never create a second copy silently.
 - **Notion's query allowance is shared and limited** (SQL and rows-mode `notion-query-data-sources`; when it is used up it stays used up for about an hour). Spend it carefully: read the Ingredients catalog once per session and keep the page urls, and do duplicate checks, catalog lookups and read-backs with `notion-search` (use `data_source_url`) and `notion-fetch` by id, which do not draw on it. A new page can take a few seconds to show up in search: before retrying a write that looked like it failed, fetch by id or search again, never create twice.
@@ -43,7 +43,7 @@ The facts below are this project's (Notion CMS shape: `docs/plans/redesign/disco
 | --- | --- |
 | `Name` | Title case, as the source names it. A first-name-only contributor is never in the title. |
 | `Overview` | One or two sentences in your own words; leave empty if the source gives nothing to base it on. |
-| `Type` | One or two from the fixed list (a breakfast casserole is Breakfast; sourdough bread is Bread). Pick the closest; do not add options. |
+| `Type` | One or two from the fixed list (a breakfast casserole is Breakfast; sourdough bread is Bread; salads and slaws are Salad, not Side). Pick the closest; do not add options. |
 | `Tags` | Existing tags only (cuisine, protein, method, season). Never invent a tag; mention a suggested new one in the proposal. No `Mama Juby` tag: that credit is `Original Author`. |
 | `Servings`, `Yield`, `Total time (min)` | Only when stated. Total time is prep plus cook, in minutes. |
 | `Source URL` | https link when there is one; else empty. |

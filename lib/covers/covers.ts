@@ -14,6 +14,7 @@ const topics: Array<[tag: string, emoji: string]> = [
   ['Smoker', '🔥'],
   ['Crock Pot', '🍲'],
   ['Side', '🥗'],
+  ['Salad', '🥗'],
   ['Baking', '🧁']
 ]
 

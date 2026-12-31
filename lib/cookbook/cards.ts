@@ -9,7 +9,7 @@ export type RecipeCardData = {
   overview: string
   types: string[]
   tags: string[]
-  // for the author filter only; a card never shows it
+  // the Original Author: the author filter reads it and the card shows "From <name>"
   author: string
   servings?: number
   totalMinutes?: number

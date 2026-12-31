@@ -4,6 +4,7 @@ import test from 'node:test'
 import type { Recipe } from '../notion/types.ts'
 import {
   availableEditions,
+  downloadLinks,
   editions,
   familyAuthors,
   selectRecipes
@@ -99,4 +100,51 @@ test('availableEditions leaves out editions with no recipe', () => {
     ['all']
   )
   assert.deepEqual(availableEditions([]), [])
+})
+
+test('downloadLinks gives all three with files and counts when every author exists', () => {
+  const recipes = [
+    recipe('a', 'Grandma Juby'),
+    recipe('b', 'Tracie Juby'),
+    recipe('c', 'Outsider'),
+    recipe('d', '')
+  ]
+
+  assert.deepEqual(downloadLinks(recipes), [
+    {
+      key: 'all',
+      title: 'The Tanner Juby Cookbook',
+      href: '/downloads/juby-cookbook.pdf',
+      file: 'juby-cookbook.pdf',
+      count: 4
+    },
+    {
+      key: 'family',
+      title: 'The Juby Family Cookbook',
+      href: '/downloads/juby-family-cookbook.pdf',
+      file: 'juby-family-cookbook.pdf',
+      count: 2
+    },
+    {
+      key: 'grandma',
+      title: "Grandma Juby's Cookbook",
+      href: '/downloads/grandma-juby-recipes.pdf',
+      file: 'grandma-juby-recipes.pdf',
+      count: 1
+    }
+  ])
+})
+
+test('downloadLinks leaves out family and Grandma when none of those authors has a recipe', () => {
+  assert.deepEqual(
+    downloadLinks([recipe('a', 'Outsider')]).map(({ key, count }) => [
+      key,
+      count
+    ]),
+    [['all', 1]]
+  )
+})
+
+test('downloadLinks is empty for an empty cookbook', () => {
+  assert.deepEqual(downloadLinks([]), [])
 })
