@@ -24,14 +24,30 @@ export type NotionClientOptions = {
   throttleMs?: number
 }
 
+// One throttle for the whole process: clients are created often (nearly every
+// getter call), so a per-client throttle would not space anything. It calls
+// `globalThis.fetch` at request time, so stubbing the global still works.
+let sharedThrottle: typeof globalThis.fetch | undefined
+
+function getSharedThrottle(): typeof globalThis.fetch {
+  sharedThrottle ??= createThrottledFetch({
+    fetch: (...args) => globalThis.fetch(...args)
+  })
+  return sharedThrottle
+}
+
 export function createNotionClient(
   auth: string,
   options: NotionClientOptions = {}
 ): Client {
   const { fetch: custom, throttleMs, ...rest } = options
   let fetch = custom
-  if (!custom || throttleMs !== undefined) {
-    const throttle: ThrottleOptions = { fetch: custom ?? globalThis.fetch }
+  if (!custom && throttleMs === undefined) {
+    fetch = getSharedThrottle()
+  } else if (!custom || throttleMs !== undefined) {
+    const throttle: ThrottleOptions = {
+      fetch: custom ?? ((...args) => globalThis.fetch(...args))
+    }
     if (throttleMs !== undefined) throttle.minIntervalMs = throttleMs
     fetch = createThrottledFetch(throttle)
   }

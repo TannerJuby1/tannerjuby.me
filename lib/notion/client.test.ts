@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import nextConfig from '../../next.config.js'
 import { createNotionClient, notionRetry } from './client.ts'
+import { defaultMinIntervalMs } from './throttle.ts'
 
 const rateLimited = () =>
   new Response(
@@ -105,6 +106,25 @@ test('without a custom fetch the client throttles; with one it does not', async 
     })
   )
   assert.ok(spaced[1] - spaced[0] >= 130, `gap ${spaced[1] - spaced[0]}`)
+})
+
+test('separate default clients share one throttle', async () => {
+  const original = globalThis.fetch
+  const starts: number[] = []
+  globalThis.fetch = (async () => {
+    starts.push(Date.now())
+    return ok()
+  }) as unknown as typeof globalThis.fetch
+  try {
+    const a = createNotionClient('secret_test_token_not_real')
+    const b = createNotionClient('secret_test_token_not_real')
+    await Promise.all([a.users.me({}), b.users.me({})])
+    assert.equal(starts.length, 2)
+    const gap = Math.abs(starts[1] - starts[0])
+    assert.ok(gap >= defaultMinIntervalMs - 50, `gap ${gap}`)
+  } finally {
+    globalThis.fetch = original
+  }
 })
 
 test('static generation is serial and retried, with a per-page timeout', () => {
