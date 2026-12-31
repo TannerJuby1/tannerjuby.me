@@ -1,5 +1,7 @@
 import { Client } from '@notionhq/client'
 
+import { createThrottledFetch, type ThrottleOptions } from './throttle.ts'
+
 // Pinned on purpose: the SDK's own default is older, and the response shapes
 // (for example `filter_properties`) differ between versions.
 export const notionVersion = '2026-12-01'
@@ -17,11 +19,21 @@ export const notionRetry = {
 export type NotionClientOptions = {
   fetch?: typeof globalThis.fetch
   retry?: typeof notionRetry
+  // Minimum gap between request starts. Applied by default to the global
+  // fetch; a custom `fetch` is used as given unless this is set too.
+  throttleMs?: number
 }
 
 export function createNotionClient(
   auth: string,
   options: NotionClientOptions = {}
 ): Client {
-  return new Client({ auth, notionVersion, retry: notionRetry, ...options })
+  const { fetch: custom, throttleMs, ...rest } = options
+  let fetch = custom
+  if (!custom || throttleMs !== undefined) {
+    const throttle: ThrottleOptions = { fetch: custom ?? globalThis.fetch }
+    if (throttleMs !== undefined) throttle.minIntervalMs = throttleMs
+    fetch = createThrottledFetch(throttle)
+  }
+  return new Client({ auth, notionVersion, retry: notionRetry, ...rest, fetch })
 }

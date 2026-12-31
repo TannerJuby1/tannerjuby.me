@@ -64,6 +64,49 @@ test('gives up after 1 call plus 8 retries', async () => {
   assert.equal(state.calls, 9)
 })
 
+// Two concurrent calls; returns the gap between their starts in ms.
+async function startGap(client: ReturnType<typeof createNotionClient>) {
+  await Promise.all([client.users.me({}), client.users.me({})])
+}
+
+test('without a custom fetch the client throttles; with one it does not', async () => {
+  const original = globalThis.fetch
+  const starts: number[] = []
+  globalThis.fetch = (async () => {
+    starts.push(Date.now())
+    return ok()
+  }) as unknown as typeof globalThis.fetch
+  try {
+    await startGap(createNotionClient('secret_test_token_not_real'))
+    assert.equal(starts.length, 2)
+    assert.ok(starts[1] - starts[0] >= 700, `gap ${starts[1] - starts[0]}`)
+  } finally {
+    globalThis.fetch = original
+  }
+
+  const custom: number[] = []
+  const fetch = (async () => {
+    custom.push(Date.now())
+    return ok()
+  }) as unknown as typeof globalThis.fetch
+  await startGap(createNotionClient('secret_test_token_not_real', { fetch }))
+  assert.equal(custom.length, 2)
+  assert.ok(custom[1] - custom[0] < 100, `gap ${custom[1] - custom[0]}`)
+
+  const spaced: number[] = []
+  const spacedFetch = (async () => {
+    spaced.push(Date.now())
+    return ok()
+  }) as unknown as typeof globalThis.fetch
+  await startGap(
+    createNotionClient('secret_test_token_not_real', {
+      fetch: spacedFetch,
+      throttleMs: 150
+    })
+  )
+  assert.ok(spaced[1] - spaced[0] >= 130, `gap ${spaced[1] - spaced[0]}`)
+})
+
 test('static generation is serial and retried, with a per-page timeout', () => {
   const experimental = nextConfig.experimental as Record<string, unknown>
   assert.equal(experimental.staticGenerationMaxConcurrency, 1)
