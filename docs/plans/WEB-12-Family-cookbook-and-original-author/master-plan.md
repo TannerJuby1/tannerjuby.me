@@ -7,7 +7,7 @@ epic_step:
 skip: []
 ---
 # MasterPlan: WEB-12 Family cookbook, Original Author, add-recipe skill, PDFs
-Status: approved
+Status: complete
 
 ## Summary
 Add Original Author end to end, then the filter, update the skill, write authors for the existing recipes, import the family scan (unpublished), and add three pre-generated PDFs with links. Every Notion write waits for the owner's approval.
@@ -42,6 +42,7 @@ Marks: ☐ not planned yet · 📝 step plan approved (ready to build) · ✅ do
    - Verify: `pnpm test`; browser check (mobile, light/dark, keyboard, no console errors): open the menu, each item downloads its PDF; `pnpm parity` against local.
 
 ## Session log
+- 2026-12-31 (close-out): all seven steps committed; integration verify (lint, format, typecheck, tests, build) and the plan audit passed; PR description written (`pr.md`). Not run: `pnpm parity`.
 - 2026-12-31 (owner request, step 7): the Download button shows a loader and is disabled until the file has actually loaded (design 15, spec R8).
 - 2026-12-31 (owner decision, step 7): the `Fish` tag is merged into a new `Seafood` tag (shellfish and fish together); the `Fish` option is removed with the five Type-name options.
 - 2026-12-31 (owner decision, step 7): Salad is added as a Type (after Side) instead of a tag; the other new tags (Dip, Casserole, Cookies, Cake, Pie, Bars, Candy, Mexican, Seafood) stay as tags because Type is the meal type and tags are categories.
