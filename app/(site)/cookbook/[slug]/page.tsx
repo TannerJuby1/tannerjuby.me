@@ -90,7 +90,8 @@ export default async function CookbookRecipePage({ params }: RecipePageProps) {
           tags: recipe.tags,
           servings: recipe.servings,
           totalMinutes: recipe.totalMinutes,
-          sourceUrl: recipe.sourceUrl
+          sourceUrl: recipe.sourceUrl,
+          originalAuthor: recipe.originalAuthor
         }}
         sections={sections}
       >

@@ -65,6 +65,7 @@ test('recipe maps title, overview, tags, emoji icon and cover', () => {
     yield: '',
     totalMinutes: undefined,
     sourceUrl: undefined,
+    originalAuthor: '',
     hasCover: false,
     icon: '🍞',
     featured: false,
@@ -446,6 +447,27 @@ test('recipe gains servings, yield, total time and source', () => {
   assert.deepEqual(
     [recipe.servings, recipe.yield, recipe.totalMinutes, recipe.sourceUrl],
     [12, '12 muffins', 45, 'https://example.com/r']
+  )
+})
+
+test('recipe original author: the select name, empty when unset, missing or another type', () => {
+  const author = (property?: unknown) =>
+    mapRecipe(
+      page({
+        Name: { type: 'title', title: rich('Pie') },
+        ...(property ? { 'Original Author': property } : {})
+      })
+    ).originalAuthor
+
+  assert.equal(
+    author({ type: 'select', select: { name: 'Grandma June' } }),
+    'Grandma June'
+  )
+  assert.equal(author({ type: 'select', select: null }), '')
+  assert.equal(author(), '')
+  assert.equal(
+    author({ type: 'rich_text', rich_text: rich('Grandma June') }),
+    ''
   )
 })
 

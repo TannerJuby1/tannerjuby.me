@@ -80,6 +80,20 @@ test('requests Slug and Published once the columns exist', async () => {
   assert.deepEqual(queries[0]?.filter_properties, ['Name', 'Slug', 'Published'])
 })
 
+test('asks for Original Author only once the column exists', async () => {
+  const rows = [recipePage('a', 'Pie', '2026-01-01T00:00:00.000Z')]
+  const before = fakeClient(['Name'], rows)
+  await fetchRecipes(before.client, 'ds')
+  assert.deepEqual(before.queries[0]?.filter_properties, ['Name'])
+
+  const after = fakeClient(['Name', 'Original Author'], rows)
+  await fetchRecipes(after.client, 'ds')
+  assert.deepEqual(after.queries[0]?.filter_properties, [
+    'Name',
+    'Original Author'
+  ])
+})
+
 test('asks for Cover image only once the column exists, and a row with an uploaded image has a cover', async () => {
   const upload = {
     'Cover image': {

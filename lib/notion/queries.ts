@@ -67,6 +67,7 @@ export async function fetchRecipes(
     'Yield',
     'Total time (min)',
     'Source URL',
+    'Original Author',
     coverImageProperty,
     'Slug',
     'Published',

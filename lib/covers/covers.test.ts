@@ -25,6 +25,7 @@ test('for every pair of topics the higher one in the written order wins, whichev
     ['Smoker', '🔥'],
     ['Crock Pot', '🍲'],
     ['Side', '🥗'],
+    ['Salad', '🥗'],
     ['Baking', '🧁']
   ]
 
@@ -58,6 +59,7 @@ test('every topic has its emoji', () => {
     ['Smoker', '🔥'],
     ['Crock Pot', '🍲'],
     ['Side', '🥗'],
+    ['Salad', '🥗'],
     ['Baking', '🧁']
   ]
 

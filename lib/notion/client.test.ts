@@ -3,6 +3,7 @@ import test from 'node:test'
 
 import nextConfig from '../../next.config.js'
 import { createNotionClient, notionRetry } from './client.ts'
+import { defaultMinIntervalMs } from './throttle.ts'
 
 const rateLimited = () =>
   new Response(
@@ -62,6 +63,68 @@ test('gives up after 1 call plus 8 retries', async () => {
   })
   await assert.rejects(client.users.me({}))
   assert.equal(state.calls, 9)
+})
+
+// Two concurrent calls; returns the gap between their starts in ms.
+async function startGap(client: ReturnType<typeof createNotionClient>) {
+  await Promise.all([client.users.me({}), client.users.me({})])
+}
+
+test('without a custom fetch the client throttles; with one it does not', async () => {
+  const original = globalThis.fetch
+  const starts: number[] = []
+  globalThis.fetch = (async () => {
+    starts.push(Date.now())
+    return ok()
+  }) as unknown as typeof globalThis.fetch
+  try {
+    await startGap(createNotionClient('secret_test_token_not_real'))
+    assert.equal(starts.length, 2)
+    assert.ok(starts[1] - starts[0] >= 700, `gap ${starts[1] - starts[0]}`)
+  } finally {
+    globalThis.fetch = original
+  }
+
+  const custom: number[] = []
+  const fetch = (async () => {
+    custom.push(Date.now())
+    return ok()
+  }) as unknown as typeof globalThis.fetch
+  await startGap(createNotionClient('secret_test_token_not_real', { fetch }))
+  assert.equal(custom.length, 2)
+  assert.ok(custom[1] - custom[0] < 100, `gap ${custom[1] - custom[0]}`)
+
+  const spaced: number[] = []
+  const spacedFetch = (async () => {
+    spaced.push(Date.now())
+    return ok()
+  }) as unknown as typeof globalThis.fetch
+  await startGap(
+    createNotionClient('secret_test_token_not_real', {
+      fetch: spacedFetch,
+      throttleMs: 150
+    })
+  )
+  assert.ok(spaced[1] - spaced[0] >= 130, `gap ${spaced[1] - spaced[0]}`)
+})
+
+test('separate default clients share one throttle', async () => {
+  const original = globalThis.fetch
+  const starts: number[] = []
+  globalThis.fetch = (async () => {
+    starts.push(Date.now())
+    return ok()
+  }) as unknown as typeof globalThis.fetch
+  try {
+    const a = createNotionClient('secret_test_token_not_real')
+    const b = createNotionClient('secret_test_token_not_real')
+    await Promise.all([a.users.me({}), b.users.me({})])
+    assert.equal(starts.length, 2)
+    const gap = Math.abs(starts[1] - starts[0])
+    assert.ok(gap >= defaultMinIntervalMs - 50, `gap ${gap}`)
+  } finally {
+    globalThis.fetch = original
+  }
 })
 
 test('static generation is serial and retried, with a per-page timeout', () => {

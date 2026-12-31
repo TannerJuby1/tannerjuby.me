@@ -45,6 +45,9 @@ yarn-error.log*
 # raw photos (contain EXIF/GPS); only sanitized copies in public/ are published
 /source-photos/
 
+# scanned cookbook pages for batch imports (family names, handwriting); never committed
+/source-recipes/
+
 # baseline screenshots are local reference only (large)
 /docs/baseline/screenshots/
 # >>> basic-sdlc (managed by install.sh)

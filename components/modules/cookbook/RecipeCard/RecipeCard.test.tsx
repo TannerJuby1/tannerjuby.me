@@ -10,6 +10,7 @@ const base = {
   overview: '',
   types: [] as string[],
   tags: [] as string[],
+  author: '',
   searchText: 'Barbacoa'
 }
 
@@ -38,6 +39,28 @@ describe('RecipeCard', () => {
     expect(screen.queryByText(/Serves/)).not.toBeInTheDocument()
     expect(screen.queryByText(/min/)).not.toBeInTheDocument()
     expect(screen.queryByRole('img')).not.toBeInTheDocument()
+  })
+
+  it('shows "From <author>" between the title and the overview, only when there is an author', () => {
+    const { rerender } = render(
+      <RecipeCard
+        item={{ ...base, overview: 'Slow and smoky.', author: 'Tracie Juby' }}
+      />
+    )
+
+    const from = screen.getByText('From Tracie Juby')
+    expect(from).toBeVisible()
+    const title = screen.getByRole('heading', { level: 3 })
+    const overview = screen.getByText('Slow and smoky.')
+    expect(
+      title.compareDocumentPosition(from) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+    expect(
+      from.compareDocumentPosition(overview) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy()
+
+    rerender(<RecipeCard item={{ ...base, overview: 'Slow and smoky.' }} />)
+    expect(screen.queryByText(/From /)).not.toBeInTheDocument()
   })
 
   it('shows the overview, servings and total time when set', () => {

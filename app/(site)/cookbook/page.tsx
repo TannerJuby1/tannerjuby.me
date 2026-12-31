@@ -8,6 +8,7 @@ import { PageHeader } from '@/components/shared/primitives/PageHeader'
 import { buildRecipeCards } from '@/lib/cookbook/cards'
 import { getIngredients, getRecipeLines, getRecipes } from '@/lib/notion/data'
 import { buildPageMetadata } from '@/lib/metadata/metadata'
+import { downloadLinks } from '@/lib/pdf/editions'
 import { coverSrc } from '@/lib/notion/media'
 import { cookbookPath } from '@/lib/notion/slug'
 
@@ -42,6 +43,7 @@ export default async function CookbookPage() {
         <PageHeader title={copy.title} subtitle={copy.subtitle} />
         <CookbookIndex
           items={buildRecipeCards(recipes, lines, ingredients, coverSrc)}
+          downloads={downloadLinks(recipes)}
         />
       </Stack>
     </PageContainer>

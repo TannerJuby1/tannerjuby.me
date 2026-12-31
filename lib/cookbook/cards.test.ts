@@ -9,6 +9,7 @@ const recipe = (id: string, overrides: Partial<Recipe> = {}): Recipe => ({
   title: id,
   slug: id,
   overview: '',
+  originalAuthor: '',
   tags: [],
   types: [],
   yield: '',
@@ -52,6 +53,7 @@ const recipes = [
     servings: 4,
     totalMinutes: 45,
     icon: '🌶️',
+    originalAuthor: 'Tracie Juby',
     hasCover: true,
     sourceUrl: 'https://example.com/source'
   }),
@@ -75,6 +77,7 @@ test('cards keep the order of the recipes and only the fields a card shows', () 
     ['jalapeno-popper-meatballs', 'plain-toast']
   )
   assert.deepEqual(Object.keys(cards[0]).sort(), [
+    'author',
     'cover',
     'icon',
     'id',
@@ -87,6 +90,8 @@ test('cards keep the order of the recipes and only the fields a card shows', () 
     'totalMinutes',
     'types'
   ])
+  assert.equal(cards[0].author, 'Tracie Juby')
+  assert.equal(cards[1].author, '')
   assert.equal(cards[0].servings, 4)
   assert.equal(cards[0].totalMinutes, 45)
   assert.equal(cards[0].icon, '🌶️')

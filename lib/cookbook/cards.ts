@@ -9,6 +9,8 @@ export type RecipeCardData = {
   overview: string
   types: string[]
   tags: string[]
+  // the Original Author: the author filter reads it and the card shows "From <name>"
+  author: string
   servings?: number
   totalMinutes?: number
   icon?: string
@@ -41,6 +43,7 @@ export function buildRecipeCards(
       overview: recipe.overview,
       types: recipe.types,
       tags: recipe.tags,
+      author: recipe.originalAuthor,
       servings: recipe.servings,
       totalMinutes: recipe.totalMinutes,
       icon: recipe.icon,
