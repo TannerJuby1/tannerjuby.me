@@ -12,7 +12,7 @@ commands:                    # what the verifier runs; empty = read AGENTS.md / 
 packs: [karpathy, ponytail, tdd, react, security, nextjs, notion, mantine]   # core is always on; tdd wins over ponytail's one-check on tests
 disable: []                  # policy names to switch off
 feature_docs: ask            # ask | always | never
-story_id: never              # no tracker for this personal project
+story_id: ask                # ids come from the Notion Tasks board (WEB-n)
 commit_prefix: "Step {n}"    # {n} = the step; "Step {epic_step}.{n}" inside an epic
 pr:
   draft: true
