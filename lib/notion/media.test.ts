@@ -297,6 +297,81 @@ test('a bad cover signature, including a block signature, is rejected before any
   assert.equal(calls.length, 0)
 })
 
+const hostedCover = (url: string) => ({
+  name: 'c.webp',
+  type: 'file',
+  file: { url }
+})
+
+test('the Cover image property wins over the page cover, and only a Notion-hosted file is served', async () => {
+  const { client } = fakePages({
+    [blockId]: {
+      object: 'page',
+      cover: {
+        type: 'file',
+        file: { url: 'https://files.example/page-cover' }
+      },
+      properties: {
+        'Cover image': {
+          type: 'files',
+          files: [
+            {
+              name: 'elsewhere.jpg',
+              type: 'external',
+              external: { url: 'https://x.test/c.jpg' }
+            },
+            hostedCover('https://files.example/property-cover')
+          ]
+        }
+      }
+    }
+  })
+
+  assert.deepEqual(
+    await resolvePageCover(client, blockId, coverSig(blockId), token),
+    { url: 'https://files.example/property-cover' }
+  )
+})
+
+test('an empty or linked-only Cover image falls back to the page cover; with neither, nothing is served', async () => {
+  const linkedOnly = {
+    type: 'files',
+    files: [
+      {
+        name: 'elsewhere.jpg',
+        type: 'external',
+        external: { url: 'https://x.test/c.jpg' }
+      }
+    ]
+  }
+  const withPageCover = (property: unknown) => ({
+    object: 'page',
+    cover: { type: 'file', file: { url: 'https://files.example/page-cover' } },
+    properties: { 'Cover image': property }
+  })
+  const noCover = (property: unknown) => ({
+    object: 'page',
+    cover: null,
+    properties: { 'Cover image': property }
+  })
+  const a = '5d0e8a64-1111-4222-8333-444455556666'
+  const b = '6e0e8a64-1111-4222-8333-444455556666'
+  const c = '7f0e8a64-1111-4222-8333-444455556666'
+  const { client } = fakePages({
+    [a]: withPageCover({ type: 'files', files: [] }),
+    [b]: withPageCover(linkedOnly),
+    [c]: noCover(linkedOnly)
+  })
+
+  assert.deepEqual(await resolvePageCover(client, a, coverSig(a), token), {
+    url: 'https://files.example/page-cover'
+  })
+  assert.deepEqual(await resolvePageCover(client, b, coverSig(b), token), {
+    url: 'https://files.example/page-cover'
+  })
+  assert.equal(await resolvePageCover(client, c, coverSig(c), token), undefined)
+})
+
 const extId = '2a0e8a64111142228333444455556666'
 const noneId = '3b0e8a64-1111-4222-8333-444455556666'
 const goneId = '4c0e8a64-1111-4222-8333-444455556666'

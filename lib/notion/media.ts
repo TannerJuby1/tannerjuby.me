@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto'
 
 import type { Client } from '@notionhq/client'
 
+import { coverImageProperty, firstHostedFileUrl } from './properties.ts'
 import type { NotionImage } from './types.ts'
 
 // Images and files are addressed by a stable path, never by Notion's signed
@@ -137,6 +138,15 @@ export async function resolvePageCover(
       return undefined
     }
     throw err
+  }
+
+  const uploaded =
+    'properties' in page
+      ? firstHostedFileUrl(page.properties[coverImageProperty])
+      : undefined
+
+  if (uploaded) {
+    return { url: uploaded }
   }
 
   return 'cover' in page && page.cover?.type === 'file'

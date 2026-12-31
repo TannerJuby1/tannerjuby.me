@@ -99,9 +99,27 @@ export function isPublished(page: PageObjectResponse): boolean {
   return checkbox(page.properties.Published) !== false
 }
 
+// The `Cover image` Files column on a recipe or project: the picture the owner
+// uploads into the row (the connector cannot set a Notion-hosted page cover).
+export const coverImageProperty = 'Cover image'
+
+// The first Notion-hosted file of a Files property; a linked (external) file is
+// someone else's server and is never served.
+export function firstHostedFileUrl(property: Property): string | undefined {
+  if (property?.type !== 'files') return undefined
+
+  for (const file of property.files) {
+    if (file.type === 'file') return file.file.url
+  }
+  return undefined
+}
+
 // Only a Notion-hosted cover can be served (the cover route refuses external
-// ones), so only that counts. The signed URL itself is dropped here.
-const hasNotionCover = (page: PageObjectResponse) => page.cover?.type === 'file'
+// ones), so only that counts: the `Cover image` column first, then the page
+// cover. The signed URL itself is dropped here.
+const hasNotionCover = (page: PageObjectResponse) =>
+  firstHostedFileUrl(page.properties[coverImageProperty]) !== undefined ||
+  page.cover?.type === 'file'
 
 const pageIcon = (page: PageObjectResponse) =>
   page.icon?.type === 'emoji' ? page.icon.emoji : undefined

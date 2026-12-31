@@ -15,6 +15,7 @@ import type {
   SkillGroup
 } from './types.ts'
 import {
+  coverImageProperty,
   isPublished,
   mapIngredient,
   mapPortfolioItem,
@@ -66,6 +67,7 @@ export async function fetchRecipes(
     'Yield',
     'Total time (min)',
     'Source URL',
+    coverImageProperty,
     'Slug',
     'Published',
     'Featured',
@@ -87,6 +89,7 @@ export async function fetchPortfolioItems(
     'Project',
     'Project URL',
     'Summary',
+    coverImageProperty,
     'Slug',
     'Published',
     'Featured',

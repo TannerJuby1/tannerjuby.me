@@ -99,6 +99,68 @@ test('only a Notion-hosted cover counts: the card never holds the signed URL', (
   )
 })
 
+const coverImage = (...items: unknown[]) => ({
+  type: 'files',
+  files: items
+})
+const hostedImage = {
+  name: 'cover.webp',
+  type: 'file',
+  file: {
+    url: 'https://prod-files-secure.s3.us-west-2.amazonaws.com/y.webp?X-Amz-Signature=2',
+    expiry_time: '2026-12-29T00:00:00.000Z'
+  }
+}
+const linkedImage = {
+  name: 'elsewhere.jpg',
+  type: 'external',
+  external: { url: 'https://x.test/c.jpg' }
+}
+
+test('a Notion-hosted file in Cover image is the cover, without holding its signed URL', () => {
+  const props = {
+    Name: { type: 'title', title: rich('Pie') },
+    'Cover image': coverImage(hostedImage)
+  }
+
+  for (const mapped of [
+    mapRecipe(page(props)),
+    mapPortfolioItem(page(props))
+  ]) {
+    assert.equal(mapped.hasCover, true)
+    assert.ok(!JSON.stringify(mapped).includes('amazonaws'))
+    assert.ok(!JSON.stringify(mapped).includes('X-Amz'))
+  }
+})
+
+test('a linked or empty Cover image is no cover, and the page cover still counts as before', () => {
+  const name = { Name: { type: 'title', title: rich('Pie') } }
+
+  for (const mapper of [mapRecipe, mapPortfolioItem]) {
+    assert.equal(
+      mapper(page({ ...name, 'Cover image': coverImage(linkedImage) }))
+        .hasCover,
+      false
+    )
+    assert.equal(
+      mapper(page({ ...name, 'Cover image': coverImage() })).hasCover,
+      false
+    )
+    // a column of the wrong type reads as empty
+    assert.equal(
+      mapper(page({ ...name, 'Cover image': { type: 'checkbox' } })).hasCover,
+      false
+    )
+    // empty property, hosted page cover: still a cover
+    assert.equal(
+      mapper(
+        page({ ...name, 'Cover image': coverImage() }, { cover: notionFile })
+      ).hasCover,
+      true
+    )
+  }
+})
+
 test('a portfolio item reads its cover the same way', () => {
   const props = { Name: { type: 'title', title: rich('Atomic') } }
 
