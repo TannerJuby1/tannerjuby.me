@@ -25,7 +25,7 @@ Marks: ☐ not planned yet · 📝 step plan approved (ready to build) · ✅ do
 2. ✅ **Author filter on the cookbook index**  (R3)
    - Change: `authors` in `CookbookFilters`, `?author=` read/write, counts, card filter prop, multi-select next to Tags.
    - Verify: `pnpm test`; in a browser (mobile, light/dark, keyboard, no console errors) filter, share the URL, clear.
-3. ☐ **add-recipe skill: Original Author and batch mode**  (R5)
+3. ✅ **add-recipe skill: Original Author and batch mode**  (R5)
    - Change: update `SKILL.md` and command (author select and new options, batch section for scans, first-name list, review table, verified batches); `source-recipes/` gitignored.
    - Verify: run with a link, a file and pasted text on test rows (approved, then removed); duplicate case reported.
 4. ☐ **Authors for the existing 46, then remove "Mama Juby"**  (R4)
