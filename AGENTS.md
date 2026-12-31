@@ -15,8 +15,8 @@ This project uses [basic-sdlc](~/Documents/Development/AI/basic-sdlc), installed
 - `/sdlc-status` says where the work is. `/sdlc-plan-story`, `/sdlc-implement-step <n>` and `/sdlc-finish` run the gated flow; `/sdlc-models` applies the models.
 - The active plan is `docs/plans/redesign/` on branch `redesign/v2`. Start there: `intent.md`, `design.md`, `spec.md`, `master-plan.md`, and `discovery/` for the reasoning behind each architecture decision.
 - **Nothing is committed, pushed or opened without the developer's approval.** Leave changes uncommitted and say what is ready to review.
-- **Adding a rule or skill:** when the developer asks to add one to this project, also add it to basic-sdlc (`~/Documents/Development/AI/basic-sdlc`) in the relevant pack, and enable that pack here, instead of keeping a project-only copy. See `docs/pack-maintenance.md` in basic-sdlc. Facts that belong only to this project stay here.
-- Project-local skills in `.opencode/skills/`: `diagnosing-bugs` for debugging and performance regressions; `handoff` to prepare another session to continue the work.
+- **Adding a rule or skill: project-owned by default.** Basic-sdlc owns only what `.sdlc/manifest` lists (`sdlc-*` skills, commands and agents, `.sdlc/packs/`, `.sdlc/templates/`); `--update` never touches anything else. A new rule or skill goes in this project: skills and commands in `.opencode/skills/<name>/` and `.opencode/commands/<name>.md` (no `sdlc-` prefix), rules in `.sdlc/policies/` or `rules/`. Move it to basic-sdlc (`~/Documents/Development/AI/basic-sdlc`, in the relevant pack, see its `docs/pack-maintenance.md`) only when the developer says so, and only if it names nothing of this site (ids, schema, domain, paths); anything that does stays here.
+- Project-local skills in `.opencode/skills/`: `diagnosing-bugs` for debugging and performance regressions; `handoff` to prepare another session to continue the work; `add-recipe` (command `/add-recipe <link, file or text>`) to add a recipe to the cookbook through the Notion connector, after the owner approves a proposal.
 
 ## Project context
 
