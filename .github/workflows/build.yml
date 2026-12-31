@@ -28,9 +28,7 @@ jobs:
       - run: pnpm install --frozen-lockfile --strict-peer-dependencies
       - run: pnpm test
 
-      # The build reads Notion, so it needs the read-only token as a repository
-      # secret (Settings > Secrets and variables > Actions > NOTION_TOKEN).
-      - name: Build
-        run: pnpm build
-        env:
-          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+      # No `pnpm build` here: the build reads every recipe and cover from Notion
+      # (hundreds of calls, about 3 per second allowed per token), and Vercel
+      # already builds every pull request with the same token at the same time,
+      # so a second build only gets both rate limited. Vercel's check is the build.
