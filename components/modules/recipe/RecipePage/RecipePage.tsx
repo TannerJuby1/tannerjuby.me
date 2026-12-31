@@ -30,6 +30,7 @@ export type RecipePageRecipe = {
   servings?: number
   totalMinutes?: number
   sourceUrl?: string
+  originalAuthor?: string
 }
 
 type RecipePageProps = {
@@ -51,6 +52,9 @@ export function RecipePage({ recipe, sections, children }: RecipePageProps) {
         <RecipeFact label='Total time'>
           {formatMinutes(recipe.totalMinutes)}
         </RecipeFact>
+      ) : null}
+      {recipe.originalAuthor ? (
+        <RecipeFact label='From'>{recipe.originalAuthor}</RecipeFact>
       ) : null}
       {sourceUrl && (
         <OutLinkButton href={sourceUrl} size='compact-sm'>

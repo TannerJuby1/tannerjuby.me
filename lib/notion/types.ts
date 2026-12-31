@@ -20,6 +20,8 @@ export interface Recipe {
   yield: string
   totalMinutes?: number
   sourceUrl?: string
+  // who the recipe comes from: the `Original Author` select, '' when unset
+  originalAuthor: string
   // A Notion-hosted page cover exists. The signed URL is never kept: pages use
   // the stable `/media/page/...` path (see media.ts).
   hasCover: boolean

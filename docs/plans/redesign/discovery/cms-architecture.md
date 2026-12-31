@@ -18,7 +18,7 @@ Where should the content live, how should it be organised, and how do we move wi
 ## Decision
 Expand/contract (owner choice). A new private page **Personal Website CMS** (outside the public tree), shared with the read-only connection:
 - Site Settings (database at the top): Name, Headline, Subheadline, Location, Currently, Email, GitHub, LinkedIn, Open to work, Title, Summary, Phone, Resume PDF, Avatar, Hero Images; the page body holds the About text.
-- **Cookbook** page: Recipes (Name, Slug, Published, Featured, Overview, Tags, Servings, Yield, Total time (min), Source URL, Date added, Legacy ID, relation Ingredient lines), Ingredients (catalog), Recipe Ingredients (join).
+- **Cookbook** page: Recipes (Name, Slug, Published, Featured, Overview, Tags, Servings, Yield, Total time (min), Source URL, Original Author, Date added, Legacy ID, relation Ingredient lines), Ingredients (catalog), Recipe Ingredients (join).
 - **Portfolio** page: Portfolio Items (Name, Slug, Published, Featured, Type, Tags, Summary, Timeline, Project, Project URL, Date added, Legacy ID).
 - **Resume** page: Resume Entries (Role, Kind, Company, Location, Start, End, Role note, Link to portfolio, Order, Published), Skill Groups (Group, Items separated by `;`, Order).
 All databases are full-page, not inline. Featured is a checkbox, not a database. Optional columns (`Slug`, `Published`, `Featured`, `Date added`, `Variant`, `Measure`) are read only if the data source has them, so the site tolerates a missing column. Avatar and hero images live in Site Settings (files), editable in Notion.

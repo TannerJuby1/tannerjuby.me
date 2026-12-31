@@ -98,6 +98,25 @@ describe('RecipePage', () => {
     expect(source).toHaveAttribute('target', '_blank')
   })
 
+  it('shows who the recipe is from as plain text, not a link', () => {
+    const without = renderPage()
+    const linksBefore = screen.getAllByRole('link').length
+    without.unmount()
+
+    renderPage({ originalAuthor: 'Grandma June' })
+
+    expect(screen.getByText('From')).toBeVisible()
+    expect(screen.getByText('Grandma June')).toBeVisible()
+    expect(screen.queryByRole('link', { name: /Grandma June/ })).toBeNull()
+    expect(screen.getAllByRole('link')).toHaveLength(linksBefore)
+  })
+
+  it('shows no From fact when there is no original author', () => {
+    renderPage({ originalAuthor: '' })
+
+    expect(screen.queryByText('From')).toBeNull()
+  })
+
   it('shows none of the facts when none are set', () => {
     renderPage({ servings: undefined })
 

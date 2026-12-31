@@ -138,6 +138,7 @@ export function mapRecipe(page: PageObjectResponse): Recipe {
     yield: text(page.properties.Yield),
     totalMinutes: number(page.properties['Total time (min)']),
     sourceUrl: url(page.properties['Source URL']),
+    originalAuthor: select(page.properties['Original Author']) ?? '',
     hasCover: hasNotionCover(page),
     icon: pageIcon(page),
     featured: checkbox(page.properties.Featured) ?? false,

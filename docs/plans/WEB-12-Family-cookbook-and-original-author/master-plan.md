@@ -19,7 +19,7 @@ Add Original Author end to end, then the filter, update the skill, write authors
 
 ## Steps
 Marks: ☐ not planned yet · 📝 step plan approved (ready to build) · ✅ done (committed)
-1. ☐ **Original Author end to end**  (requirements: R1, R2)
+1. ✅ **Original Author end to end**  (requirements: R1, R2)
    - Change: add the Original Author single-select to Recipes in Notion (owner's connector); `Recipe.originalAuthor`, `mapRecipe`, `fetchRecipes` property list; "From <name>" on the recipe page.
    - Verify: `pnpm test`; set one recipe's author in Notion, see "From" on its page locally; a recipe without one shows nothing.
 2. ☐ **Author filter on the cookbook index**  (R3)
