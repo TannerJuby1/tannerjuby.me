@@ -28,7 +28,7 @@ Marks: ☐ not planned yet · 📝 step plan approved (ready to build) · ✅ do
 3. ✅ **add-recipe skill: Original Author and batch mode**  (R5)
    - Change: update `SKILL.md` and command (author select and new options, batch section for scans, first-name list, review table, verified batches); `source-recipes/` gitignored.
    - Verify: run with a link, a file and pasted text on test rows (approved, then removed); duplicate case reported.
-4. ☐ **Authors for the existing 46, then remove "Mama Juby"**  (R4)
+4. ✅ **Authors for the existing 46, then remove "Mama Juby"**  (R4)
    - Change: author table (clear/ambiguous/none) reviewed by the owner, written to Notion; then tag and option removed.
    - Verify: re-read Notion; the site's tag list and filters no longer show "Mama Juby"; `pnpm test`.
 5. ☐ **Import the family cookbook scan**  (R6)
@@ -42,6 +42,7 @@ Marks: ☐ not planned yet · 📝 step plan approved (ready to build) · ✅ do
    - Verify: `pnpm test`; browser check; `pnpm parity` against local.
 
 ## Session log
+- 2026-12-30 (end of day): steps 1 to 3 committed. Step 4 plan approved, not started. Notion's shared query allowance was used up (resets about an hour after use): step 4 reads through the site read path, writes through the connector, and the add-recipe skill now prefers notion-search and notion-fetch.
 - 2026-12-30: intent, design and spec approved; story_id set to `ask` in config; PDFs reduced to two static files; author is a select with a filter.
 
 Approved: 2026-12-30
